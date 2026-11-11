@@ -21,7 +21,7 @@
     // header links that stay lit while you read the sections they lead into
     const SUB = {
         services: ['wordpress', 'it-support', 'automations', 'how'],
-        tools: ['respond', 'nzquiz', 'atem', 'heartbeats', 'magento'],
+        tools: ['respond', 'nzquiz', 'atem', 'heartbeats', 'gpmc', 'magento'],
     };
 
     const Site = window.Site = {

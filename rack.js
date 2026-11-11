@@ -27,7 +27,7 @@ const LAYOUT = [
     { key: 'atem',   kind: 'server', u: 1, label: 'ATEM-CTL', led: 'blue' },
     { key: 'tools',  kind: 'server', u: 1, label: 'TOOLS-01', led: 'blue' },
     { key: 'ping',   kind: 'server', u: 1, label: 'PING-SIDECAR', led: 'blue' },
-    { key: 'blank2', kind: 'blank',  u: 1 },
+    { key: 'gpmc',   kind: 'server', u: 1, label: 'GPMC', led: 'blue' },
     { key: 'media',  kind: 'media',  u: 4, label: 'JELLYFIN', led: 'amber' },
     { key: 'blank3', kind: 'blank',  u: 1 },
     { key: 'ups',    kind: 'ups',    u: 2, label: 'UPS' },
@@ -326,12 +326,12 @@ function init() {
             still.push(`<span class="tape3d" style="position:absolute;left:1px;top:3px;width:100px;height:18.75px;font-size:11.5px">${spec.label}</span>`);
             plane(g, 427.5, 171, `translateZ(${FRONT + 28}px)`, '', still.join(''));
         }
-        if (['web', 'auto', 'kvm', 'atem', 'tools', 'ping', 'media', 'switch'].includes(spec.key)) {
+        if (['web', 'auto', 'kvm', 'atem', 'tools', 'ping', 'gpmc', 'media', 'switch'].includes(spec.key)) {
             frameAround(unit.drawer || g, spec.key, 0, h, FRONT + (spec.kind === 'media' ? 30 : 12));
         }
     }
-    // one frame around the whole tools shelf: the controller, the tools server and the ping sidecar
-    frameAround(root, 'shelf', uy('tools'), 3 * U, FRONT + 12);
+    // one frame around the whole tools shelf: the controller, the tools server, the ping sidecar and GPMC
+    frameAround(root, 'shelf', (uy('atem') + uy('gpmc')) / 2, 4 * U, FRONT + 12);
     plane(root, FW, NU * U, at(0, Y0 + NU * U / 2, FRONT + 7), 'front', frontArt.join(''));
 
     // ---------- cables ----------
@@ -359,7 +359,7 @@ function init() {
             const sx = swPortX(23 - i * 2);
             paths += lead(`M${X(sx)} ${Y(swY - 12)}C${X(sx)} ${Y(swY - 34)} ${X(trunkX - 20)} ${Y(swY - 10 - i * 6)} ${X(trunkX)} ${Y(swY - 16 - i * 8)}`, colours[(i + 1) % 5]);
         }
-        ['web', 'auto', 'kvm', 'atem', 'tools', 'ping', 'media', 'router'].forEach((k, i) => {
+        ['web', 'auto', 'kvm', 'atem', 'tools', 'ping', 'media', 'router', 'gpmc'].forEach((k, i) => {
             const yy = portY(k);
             paths += lead(`M${X(trunkX)} ${Y(yy + 10)}C${X(trunkX - 30)} ${Y(yy + 10)} ${X(232)} ${Y(yy)} ${X(200)} ${Y(yy)}`, colours[i % 5]);
         });
@@ -429,6 +429,7 @@ function init() {
     lane('tapAtem', tapTo('atem'), [['blue', true], ['green']]);
     lane('tapTools', tapTo('tools'), [['blue'], ['green', true]]);
     lane('tapPing', tapTo('ping'), [['blue', true], ['green']]);
+    lane('tapGpmc', tapTo('gpmc'), [['blue', true], ['amber']]);
     lane('tapMedia', tapTo('media'), [['amber', true]]);
     lane('tv', [swOut, [420, swY + 40, 400], [660, 700, 300], [840, 640, 140]], [['amber']]);
     devSpecs.forEach(([, x, y, z], i) => lane('lan' + i, [[330, swY, FRONT + 60], [600, (swY + y) / 2, 420], [x - 40, y + 10, z + 60]], [['blue'], ['green', true]], 14));
@@ -440,7 +441,7 @@ function init() {
     devSpecs.forEach(([, x, y, z], i) => dashed('lan' + i, [[330, swY, FRONT + 60], [600, (swY + y) / 2, 420], [x, y, z]]));
 
     // ---------- camera keyframes, one per stop on the page (distances in metres) ----------
-    const DEFAULTS = { theta: 0, phi: .15, r: 2.4, tx: 0, ty: .56, tz: 0, door: 1, web: 0, kvm: 0, media: 0, tv: 0, devices: 0, cloud: 0, pad: 0, mods: 0, fWeb: 0, fAuto: 0, fMedia: 0, fPing: 0, fAtem: 0, fBase: 0, gWeb: 0, gAuto: 0, gKvm: 0, gAtem: 0, gTools: 0, gPing: 0, gMedia: 0, gSwitch: 0, gShelf: 0 };
+    const DEFAULTS = { theta: 0, phi: .15, r: 2.4, tx: 0, ty: .56, tz: 0, door: 1, web: 0, kvm: 0, media: 0, tv: 0, devices: 0, cloud: 0, pad: 0, mods: 0, fWeb: 0, fAuto: 0, fMedia: 0, fPing: 0, fGpmc: 0, fAtem: 0, fBase: 0, gWeb: 0, gAuto: 0, gKvm: 0, gAtem: 0, gTools: 0, gPing: 0, gGpmc: 0, gMedia: 0, gSwitch: 0, gShelf: 0 };
     const m = (k) => uy(k) / 1000;
     const KF = {
         home:         { theta: .62, phi: .16, r: 3.3, ty: .6, cloud: 1, fBase: 1 },
@@ -457,6 +458,7 @@ function init() {
         magento:      { theta: .3, phi: .42, r: 1.45, ty: m('tools'), tz: .55, mods: 1, gTools: 1, fBase: .6 },
         dashboards:   { theta: -.18, phi: .16, r: 1.6, ty: m('tools'), tz: .3, gTools: 1, fBase: .8 },
         heartbeats:   { theta: .5, phi: .14, r: 2.75, tx: .42, ty: .5, tz: .15, gPing: 1, devices: 1, cloud: 1, fPing: 1 },
+        gpmc:         { theta: -.3, phi: .1, r: 1.55, ty: m('gpmc'), tz: .3, cloud: 1, gGpmc: 1, fGpmc: 1, fBase: .3 },
         jellyfin:     { theta: .42, phi: .14, r: 1.6, ty: m('media') + .01, tz: .3, media: 1, gMedia: 1, fMedia: 1 },
         'tv-setup':   { theta: .2, phi: .1, r: 2.3, tx: .55, ty: .62, tz: .05, tv: 1, fMedia: 1, gMedia: .5 },
         contact:      { theta: .08, phi: .12, r: 3.7, ty: .42, door: 0, cloud: 1, fBase: 1 },
@@ -549,15 +551,16 @@ function init() {
         }
 
         // traffic: each lane is as busy as the stops that use it
-        const b = bootFlow, base = cur.fBase, web2 = cur.fWeb, auto = cur.fAuto, atem = cur.fAtem, ping = cur.fPing, media = cur.fMedia;
-        fo(lanes.wan, b * cur.cloud * Math.max(base, web2, auto, atem, ping * .5));
-        fo(lanes.up, b * Math.max(base, web2, auto, atem, ping * .5));
-        fo(lanes.trunk, b * Math.max(base, web2, auto, atem, ping, media));
+        const b = bootFlow, base = cur.fBase, web2 = cur.fWeb, auto = cur.fAuto, atem = cur.fAtem, ping = cur.fPing, gpmc = cur.fGpmc, media = cur.fMedia;
+        fo(lanes.wan, b * cur.cloud * Math.max(base, web2, auto, atem, ping * .5, gpmc));
+        fo(lanes.up, b * Math.max(base, web2, auto, atem, ping * .5, gpmc));
+        fo(lanes.trunk, b * Math.max(base, web2, auto, atem, ping, gpmc, media));
         fo(lanes.tapWeb, b * Math.max(base, web2, auto * .6));
         fo(lanes.tapAuto, b * auto);
         fo(lanes.tapAtem, b * Math.max(atem, base * .4));
         fo(lanes.tapTools, b * base * .7);
         fo(lanes.tapPing, b * ping);
+        fo(lanes.tapGpmc, b * gpmc);
         fo(lanes.tapMedia, b * Math.max(media, base * .4));
         fo(lanes.tv, b * media * cur.tv);
         props.devices.forEach((d, i) => { fo(lanes['lan' + i], b * ping * cur.devices); fo(dashes['lan' + i], cur.devices); });

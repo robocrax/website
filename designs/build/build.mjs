@@ -25,17 +25,14 @@ const META = cut('    <meta name="viewport"', '    <link rel="preconnect"')
 const WA = src.match(/<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12\.04[^"]*"\/><\/svg>/)[0];
 
 const RACK_SERVICES = 'Each one lives on its own shelf in the rack; scroll on to see them one at a time.';
-const RACK_FINE = 'The rack on this page is a model of the kind of cabinet your site lives in: switch and firewall up top, web and automation servers in the middle, the Jellyfin media server and its drives below, all on a battery backup.';
 
 // [find, replace] pairs, each must match exactly once; { section } limits a pair to one section
 const RULES = {
     signal: [
         [RACK_SERVICES, 'Scroll on to see them one at a time.'],
-        [RACK_FINE, 'Every shape on this page is drawn by the same cloud of light. Move your pointer through it, drag to turn it, or click beside the text to send a pulse through it.'],
     ],
     bento: [
         [RACK_SERVICES, 'Each one has a box of its own; scroll on to open them one at a time.'],
-        [RACK_FINE, 'Every section on this page is one bento box of tiles, in the style of Apple\'s keynote slides: each opens on its main card, which zooms out as the rest slide in around it.'],
     ],
 };
 // designs whose <main> is regrouped after the rules

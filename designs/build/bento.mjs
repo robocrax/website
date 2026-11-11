@@ -123,12 +123,12 @@ function icon(name, tone = '') {
 const CARD_ICON = {
     '#wordpress': ['lu:globe', 'g'], '#it-support': ['lu:headset', 'g'], '#automations': ['lu:workflow', 'g'], '#jellyfin': ['lu:video', 'a'],
     '#respond': ['lu:list-checks', 'b'], '#nzquiz': ['lu:route', 'b'], '#atem': ['lu:video', 'b'], '#dashboards': ['lu:chart-column', 'b'],
-    '#heartbeats': ['lu:activity', 'b'], '#magento': ['si:magento', 'b'],
+    '#heartbeats': ['lu:activity', 'b'], '#gpmc': ['lu:image', 'b'], '#magento': ['si:magento', 'b'],
 };
 const GLANCE_ICON = { Focus: 'lu:layers', Clients: 'lu:map-pin', Contact: 'lu:phone' };
 const MODULE_ICON = {
     'Product pages': 'lu:layers', Search: 'lu:search', 'Wholesale ordering': 'lu:users', 'Stock and accounting sync': 'lu:arrow-right-left',
-    'Multi-store management': 'lu:network', 'Partner rebates': 'lu:heart-handshake', 'Orders and paperwork': 'lu:mail', 'Back office': 'lu:activity',
+    'Multi-store management': 'lu:network', 'Partner rebates': 'lu:heart-handshake', 'Contracts and onboarding': 'lu:pen-line', 'Orders and paperwork': 'lu:mail', 'Back office': 'lu:activity',
     'Google and marketing': 'lu:chart-column', 'Security and reliability': 'lu:shield-check',
 };
 const CHIP_ICON = { Linux: 'si:linux', Proxmox: 'si:proxmox', Docker: 'si:docker', Cloudflare: 'si:cloudflare', WordPress: 'si:wordpress', Go: 'si:go', Python: 'si:python', 'Node.js': 'si:nodedotjs', Claude: 'si:claude' };
@@ -154,6 +154,12 @@ function rows(n, max = 4) {
 // ---------- decorative tiles ----------
 const PULSE = `${pad(I + 4)}<svg class="pulse-line" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h120l12-26 16 52 20-92 18 106 14-58 12 18h188"/></svg>
 ${pad(I + 4)}<ul class="pulse-leds" aria-hidden="true"><li></li><li></li><li></li><li class="quiet"></li></ul>`;
+// the hosting rescue: a server's load falling from flat out to idle
+const LOAD = `${pad(I + 4)}<p class="load-k">CPU load</p>
+${pad(I + 4)}<svg class="load-line" viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 14h150c46 0 50 112 96 112h154"/></svg>
+${pad(I + 4)}<p class="load-v"><s>100%</s> 5%</p>`;
+// the managers' dashboards: a week of bars, the latest one lit
+const LEAD = `${pad(I + 4)}<ul class="bars">${[38, 52, 46, 64, 58, 76, 92].map((h) => `<li style="--h:${h}%"></li>`).join('')}</ul>`;
 const MODULES = `${pad(I + 4)}${icon('si:magento', 'big')}
 ${pad(I + 4)}<ul class="bricks" aria-hidden="true">${'<li></li>'.repeat(12)}</ul>`;
 
@@ -191,12 +197,13 @@ const RECIPES = {
         return [{ layout: 'home', tiles: [hero, me, ...glance] }];
     },
 
-    // three boxes: the bigger sites with the title, then the rest in two halves, the last with "And more"
+    // four boxes: the bigger sites with the title, the rest in two halves, then the work beyond websites with "And more"
     portfolio(c) {
         const head = tile(c.head(), { span: 'c4 r2', cls: 't-head' });
         const large = kids(c.take('.sites-2'));
         const small = c.take('.sites-3');
-        const more = panelOf(c.take('.block'));
+        const [beyond, end] = c.takeAll('.block');
+        const more = panelOf(end);
         const cards = [];   // each small site with any comment after it (a card waiting to be published)
         for (const n of small.children) {
             if (n.type === 'el') cards.push([n]);
@@ -207,12 +214,19 @@ const RECIPES = {
         // five in the middle box: the third is the big one
         const feature = P2.length === 5;
         const spans2 = feature ? ['c3', 'c3', 'c6 r2', 'c3', 'c3'] : rows(P2.length);
-        const spans3 = rows(P3.length + 1);
+        const spans3 = rows(P3.length);
+        const [beyondHead, beyondGrid] = kids(beyond);
+        const beyondIcons = ['lu:pen-line', 'lu:shapes'];
         const site = ([n, ...notes], span, cls) => [asTile(n, span, cls), ...notes.map((cm) => emit(cm, I))].join('\n');
         return [
             { layout: 'work', tiles: [head, ...large.map((n) => asTile(n, 'c4'))] },
             { id: 'portfolio-2', label: 'Websites I\'ve worked on, continued', layout: 'work', tiles: P2.map((g, k) => site(g, spans2[k], feature && k === 2 ? 't-feature' : '')) },
-            { id: 'portfolio-3', label: 'Websites I\'ve worked on, continued', layout: 'work', tiles: [...P3.map((g, k) => site(g, spans3[k])), asTile(more, spans3[P3.length], 't-more')] },
+            { id: 'portfolio-3', label: 'Websites I\'ve worked on, continued', layout: 'work', tiles: P3.map((g, k) => site(g, spans3[k])) },
+            { id: 'portfolio-4', label: 'Beyond websites', layout: 'beyond', tiles: [
+                tile([beyondHead, `${pad(I + 4)}<img class="mark" src="logo.svg" alt="" width="120" height="166">`], { span: 'c4 r2', cls: 't-head' }),
+                ...kids(beyondGrid).map((n, k) => asTile(n, 'c4', '', icon(beyondIcons[k] || 'lu:wrench', 'b'))),
+                asTile(more, 'c8', 't-more'),
+            ] },
         ];
     },
 
@@ -226,8 +240,12 @@ const RECIPES = {
         const head = tile(c.head(), { span: 'c8', cls: 't-head' });
         const icons = ['lu:map-pin', 'lu:shield-check', 'lu:phone'];
         const items = kids(c.take('.grid')).map((n, k) => asTile(n, 'c4', '', icons[k] ? icon(icons[k], 'g') : ''));
-        const price = asTile(panelOf(c.take('.block')), 'c4', 't-price');
-        return [{ layout: 'hosting', tiles: [head, ...items, price] }];
+        const [rescue, cost] = c.takeAll('.block');
+        const price = asTile(panelOf(cost), 'c4', 't-price');
+        return [
+            { layout: 'hosting', tiles: [head, ...items, price] },
+            { id: 'wordpress-2', label: 'A recent rescue', layout: 'rescue', tiles: [tile([LOAD], { span: 'c5', cls: 't-load', attrs: ' aria-hidden="true"' }), asTile(rescue, 'c7', 't-map')] },
+        ];
     },
 
     'it-support'(c) {
@@ -240,8 +258,18 @@ const RECIPES = {
         const head = tile([...c.head(), c.take('.actions')], { span: 'c6 r2', cls: 't-head' });
         const icons = ['lu:code-xml', 'lu:arrow-right-left'];
         const panels = kids(c.take('.grid')).map((n, k) => asTile(n, 'c3', '', icons[k] ? icon(icons[k], 'g') : ''));
-        const self = asTile(c.take('.block'), 'c6', 't-self', icon('lu:database-backup', 'g'));
-        return [{ layout: 'auto', tiles: [head, ...panels, self] }];
+        const [selfBlock, live] = c.takeAll('.block');
+        const self = asTile(selfBlock, 'c6', 't-self', icon('lu:database-backup', 'g'));
+        const [liveHead, liveGrid] = kids(live);
+        const liveIcons = ['lu:list-checks', 'lu:arrow-right-left', 'lu:printer'];
+        return [
+            { layout: 'auto', tiles: [head, ...panels, self] },
+            // the title tall on the left, the three automations stacked beside it
+            { id: 'automations-2', label: 'Running for a business right now', layout: 'live', tiles: [
+                tile([liveHead, `${pad(I + 4)}${icon('lu:workflow', 'g big')}`], { span: 'c5 r3', cls: 't-head' }),
+                ...kids(liveGrid).map((n, k) => asTile(n, 'c7', '', icon(liveIcons[k] || 'lu:workflow', 'g'))),
+            ] },
+        ];
     },
 
     how(c) {
@@ -251,11 +279,11 @@ const RECIPES = {
         return [{ layout: 'how', tiles: [head, ...items] }];
     },
 
-    // the tools list is open-ended: four beside the title, then full rows of three below
+    // the tools list is open-ended: four beside the title, then rows of up to four below
     tools(c) {
         const head = tile(c.head(), { span: 'c4 r2', cls: 't-head' });
         const cards = kids(c.take('.services'));
-        const spans = [...cards.slice(0, 4).map(() => 'c4'), ...rows(Math.max(0, cards.length - 4), 3)];
+        const spans = [...cards.slice(0, 4).map(() => 'c4'), ...rows(Math.max(0, cards.length - 4), 4)];
         return [{ layout: 'tools', tiles: [head, ...cards.map((n, k) => asTile(n, spans[k], '', cardIcon(n)))] }];
     },
 
@@ -287,9 +315,17 @@ const RECIPES = {
     dashboards(c) {
         const head = tile(c.head(), { span: 'c4 r2', cls: 't-head' });
         const shots = c.takeAll('figure').map((n) => asTile(n, 'c4', 't-shot'));
-        const items = asTile(c.take('.grid'), 'c4', 't-list');
-        const cta = asTile(panelOf(c.take('.block')), 'c4', 't-cta');
-        return [{ layout: 'dash', tiles: [head, ...shots, items, cta] }];
+        const items = asTile(c.take('.grid'), 'c8', 't-list');
+        const [lead, end] = c.takeAll('.block');
+        // the managers' list and the request share a second box, so the copy keeps its order
+        return [
+            { layout: 'dash', tiles: [head, ...shots, items] },
+            { id: 'dashboards-2', label: 'Built for the people running the business', layout: 'lead', tiles: [
+                tile([LEAD], { span: 'c4 r2', cls: 't-bars', attrs: ' aria-hidden="true"' }),
+                asTile(lead, 'c8', 't-lead-list'),
+                asTile(panelOf(end), 'c8', 't-cta'),
+            ] },
+        ];
     },
 
     heartbeats(c) {
@@ -297,6 +333,14 @@ const RECIPES = {
         const code = asTile(c.take('.block'), 'c5', 't-code');
         const pulse = tile([PULSE], { span: 'c5', cls: 't-pulse', attrs: ' aria-hidden="true"' });
         return [{ layout: 'beats', tiles: [head, code, pulse] }];
+    },
+
+    gpmc(c) {
+        const head = tile([...c.head(), c.take('.actions')], { span: 'c5', cls: 't-head' });
+        const shot = asTile(c.take('figure'), 'c7', 't-shot');
+        const icons = ['lu:image', 'lu:users', 'lu:copy', 'lu:server-cog'];
+        const items = kids(c.take('.grid')).map((n, k) => asTile(n, 'c3 m1', '', icon(icons[k] || 'lu:wrench', 'b')));
+        return [{ layout: 'gpmc', tiles: [head, shot, ...items] }];
     },
 
     magento(c) {
@@ -330,13 +374,13 @@ const RECIPES = {
         return [{ layout: 'tv', tiles: [head, steps] }];
     },
 
-    // the footer: on phones the design switcher joins the end of the .copy tile (designs/switcher.js)
+    // the footer: on phones the design switcher joins the end of the .copy tile, the main one (designs/switcher.js)
     contact(c) {
         const h2 = c.take('h2');
         const [meta, why] = c.takeAll('.meta');
-        const head = tile([h2, meta, c.take('.foot-actions')], { span: 'c8', cls: 't-head' });
+        const head = tile([h2, meta, c.take('.foot-actions')], { span: 'c8', cls: 't-head copy' });
         const mark = `${pad(I + 4)}<img class="mark" src="logo.svg" alt="" width="120" height="166">`;
-        return [{ layout: 'contact', tiles: [head, tile([mark, why], { span: 'c4', cls: 't-why' }), tile([c.take('.fine')], { span: 'c12', cls: 'copy t-fine' })] }];
+        return [{ layout: 'contact', tiles: [head, tile([mark, why], { span: 'c4', cls: 't-why' })] }];
     },
 };
 

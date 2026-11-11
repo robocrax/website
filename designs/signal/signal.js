@@ -21,7 +21,7 @@ const HOLD_MS = 8000;                           // keep breathing this long afte
 const SHAPE_OF = {
     home: 'logo', portfolio: 'windows', services: 'orbs', wordpress: 'rack', 'it-support': 'laptop',
     automations: 'knot', how: 'rings', tools: 'gear', respond: 'phone', nzquiz: 'sign', atem: 'multiview',
-    dashboards: 'dash', heartbeats: 'ecg', magento: 'cubes', jellyfin: 'play', 'tv-setup': 'code', contact: 'chat',
+    dashboards: 'dash', heartbeats: 'ecg', gpmc: 'photos', magento: 'cubes', jellyfin: 'play', 'tv-setup': 'code', contact: 'chat',
     // the Jellyfin page
     'jf-plans': 'rack', 'jf-features': 'multiview', 'jf-setup': 'laptop',
 };
@@ -41,6 +41,7 @@ const POSE = {
     multiview: { amp: .28, tilt: .05, fill: .84 },
     dash:      { spin: .14, tilt: .32, fill: .82 },
     ecg:       { amp: .36, tilt: .3,  fill: .92 },
+    photos:    { amp: .4,  tilt: .06, fill: .84 },
     cubes:     { spin: .18, tilt: .45, fill: .78 },
     play:      { amp: .3,  tilt: .04, fill: .82 },
     code:      { amp: .26, tilt: .04, fill: .84 },
@@ -457,6 +458,38 @@ const SHAPES = {
             if (cl.r() < .4) { x = (Math.floor(cl.r() * 4) - 2 + .36 + cl.r() * .11) * beat - shift; if (Math.abs(x) > L / 2) continue; }
             cl.add(x, wave(x + shift) * 1.25 - .35, z, line === 3 ? front : C.green, .35 + (1 - Math.abs(z) / 1.1) * .65);
         }
+    },
+
+    // GPMC: a fan of photo prints, front to back, rising into a cloud
+    photos(cl) {
+        const W = 460, H = 480, pivot = [230, 462];
+        const cards = [[-.3, '#4285F4', '#EEF0FB'], [.3, '#FABB05', '#E94335'], [0, '#34A851', '#FABB05']];   // back to front: tilt, hills, sun
+        const place = (g, a) => { g.setTransform(1, 0, 0, 1, 0, 0); g.translate(pivot[0], pivot[1]); g.rotate(a); g.translate(0, -150); };
+        // each card hides the parts of the cards behind it, so the fan reads as solid prints
+        const card = (k, paint) => layer(W, H, (g) => {
+            place(g, cards[k][0]); paint(g, cards[k]);
+            g.globalCompositeOperation = 'destination-out';
+            for (let j = k + 1; j < cards.length; j++) { place(g, cards[j][0]); rrect(g, -96, -118, 192, 236, 14); g.fill(); }
+        });
+        cards.forEach((_, k) => {
+            const frame = card(k, (g) => { g.strokeStyle = '#EEF0FB'; g.lineWidth = 8; rrect(g, -88, -110, 176, 220, 10); g.stroke(); });
+            const pic = card(k, (g, [, hill, sun]) => {
+                g.fillStyle = '#262C58'; g.fillRect(-72, -94, 144, 140);
+                g.fillStyle = sun; g.beginPath(); g.arc(36, -56, 15, 0, TAU); g.fill();
+                g.fillStyle = hill; g.beginPath(); g.moveTo(-72, 46); g.lineTo(-30, -14); g.lineTo(-4, 16); g.lineTo(28, -30); g.lineTo(72, 22); g.lineTo(72, 46); g.closePath(); g.fill();
+            });
+            const n0 = cl.n;
+            fromLayer(cl, frame, 3.4, .05, CORE * .09, .95);
+            fromLayer(cl, pic, 3.4, .05, CORE * .2, .75);
+            for (let i = n0; i < cl.n; i++) cl.pos[i * 3 + 2] += (k - 1) * .3;
+        });
+        const sky = layer(W, H, (g) => {
+            g.strokeStyle = '#8890C4'; g.lineWidth = 6; g.lineCap = 'round';
+            g.beginPath(); g.moveTo(150, 128); g.arc(156, 98, 30, Math.PI * .6, Math.PI * 1.45); g.arc(222, 72, 46, Math.PI * 1.15, Math.PI * 1.95); g.arc(292, 104, 26, Math.PI * 1.55, Math.PI * .45); g.closePath(); g.stroke();
+            g.strokeStyle = '#EEF0FB'; g.lineWidth = 9;
+            g.beginPath(); g.moveTo(224, 176); g.lineTo(224, 92); g.moveTo(198, 116); g.lineTo(224, 90); g.lineTo(250, 116); g.stroke();
+        });
+        fromLayer(cl, sky, 3.4, .1, Infinity, .9);
     },
 
     // Magento modules: a cube of cubes, one being slotted in
