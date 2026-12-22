@@ -1,0 +1,136 @@
+/* art.css: the type and motion of the site's drawn pictures (designs/build/art.mjs). Each design sets --a-ink, --a-paper,
+   --a-soft, --a-mute, --a-text and --art-font; the build puts this file into every page's own styles.
+   Motion runs once, when the picture's card comes into view (.seen, set by site.js), and never under reduced motion. */
+.art { display: block; width: 100%; height: auto; overflow: visible; }
+.art .at { font: 600 14px/1 var(--art-font); fill: var(--a-text); }
+.art .at.s { font-size: 12.5px; }
+.art .at.w { fill: #fff; }
+.art .at.k { fill: #1D1D1F; }
+
+.cable { overflow: hidden; }
+.cb-led { fill: var(--green); }
+.cb-flow { opacity: 0; stroke-dasharray: 6 94; stroke-dashoffset: 6; }
+.cb-spark { opacity: 0; }
+.loose .cb-l { transform: translateX(-58px); }
+.loose .cb-r { transform: translateX(26px); }
+.loose .cb-led { fill: var(--red); }
+.thousand pattern circle { fill: var(--dot, var(--green)); }
+.th-gap { fill: var(--dot-bg, var(--a-paper)); }
+.ck-t { stroke: var(--amber); }
+.ss-bad { opacity: 0; }
+.ss-us { transform: translate(236px, 138px); }
+.sc-beam { transform: translateY(48px) rotate(-6deg); transform-origin: 70px 40px; }
+.fl-go path { stroke-dasharray: 12 100; stroke-dashoffset: -44; }
+
+/* the store we rescued: two readings, drawn to the same scale */
+.rescue { display: grid; gap: 10px; font: 600 14px/1 var(--art-font); color: var(--a-text); }
+.rescue div { display: grid; grid-template-columns: 50px minmax(0, 1fr) 44px; align-items: center; gap: 10px; }
+.rescue i { position: relative; height: 14px; border-radius: 4px; background: var(--a-soft); }
+.rescue i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 4px; background: var(--red); transform-origin: 0 50%; }
+.rescue div + div i::after { background: var(--green); }
+.rescue b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+.level { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.level i { height: 12px; border-radius: 4px; background: var(--green); }
+
+/* an agent asking for a yes */
+.ask { display: grid; justify-items: start; gap: 10px; font-family: var(--art-font); }
+.ask-tag { font-size: 13px; line-height: 1.2; color: var(--a-note, var(--a-text)); }
+.ask-msg { max-width: 34ch; padding: 12px 16px; border-radius: 18px 18px 18px 5px; background: var(--a-soft); color: var(--a-text); font-size: 15.5px; line-height: 1.4; font-weight: 500; }
+.ask-msg.me { justify-self: end; border-radius: 18px 18px 5px 18px; background: var(--ask-me, var(--blue)); color: var(--ask-me-ink, #fff); }
+.ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-btns button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ask-line, var(--a-mute)); background: transparent; color: var(--a-text); font: 600 15px/1 var(--art-font); cursor: pointer; }
+.ask-btns button:first-child { border-color: transparent; background: var(--ask-yes, #1E8E3E); color: var(--ask-yes-ink, #fff); }
+.ask-btns button:hover { filter: brightness(1.08); }
+.ask-out { display: grid; gap: 10px; width: 100%; justify-items: start; }
+.ask-out:empty { display: none; }
+
+/* the example dashboard: it lays itself out for the width it is given */
+.dashb { container-type: inline-size; padding: 16px; border-radius: 16px; background: var(--a-paper); color: var(--a-text); font: 500 13px/1.25 var(--art-font); }
+.db { display: grid; gap: 12px; height: 100%; }
+.db-top { display: flex; align-items: center; justify-content: space-between; }
+.db-top b { font-size: 17px; font-weight: 700; }
+.db-top span { padding: 5px 10px; border-radius: 999px; background: var(--a-soft); font-size: 12.5px; }
+.db-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.db-kpis div { padding: 11px 13px; border-radius: 11px; background: var(--a-soft); }
+.db-kpis span, .db-h, .db-x { color: var(--a-note, inherit); }
+.db-kpis b { display: block; margin-top: 5px; font-size: 20px; line-height: 1; font-weight: 700; }
+.db-h { display: block; margin-bottom: 8px; }
+.db-chart svg { display: block; width: 100%; height: 118px; overflow: visible; }
+.db-x { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; }
+.db-x span:nth-child(even) { display: none; }
+.db-bars > div { display: grid; white-space: nowrap; grid-template-columns: 82px minmax(0, 1fr) 30px; align-items: center; gap: 10px; }
+.db-bars > div + div { margin-top: 7px; }
+.db-bars i { position: relative; height: 9px; }
+.db-bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 0 4px 4px 0; background: var(--blue); }
+.db-bars b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+@container (min-width: 460px) {
+    .db-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .db-x span:nth-child(even) { display: inline; }
+}
+@container (min-width: 640px) {
+    .db { grid-template-columns: 1.55fr 1fr; grid-template-rows: auto auto 1fr; gap: 18px 28px; font-size: 15px; }
+    .db-top, .db-kpis { grid-column: 1 / -1; }
+    .db-top b { font-size: 24px; }
+    .db-kpis div { padding: 15px 18px; }
+    .db-kpis b { font-size: 28px; }
+    .db-chart { display: flex; flex-direction: column; min-height: 170px; }
+    .db-chart svg { flex: 1 1 0; height: auto; min-height: 0; }
+    .db-x { font-size: 13px; }
+    .db-bars { display: flex; flex-direction: column; justify-content: space-between; }
+    .db-bars > div { grid-template-columns: 94px minmax(0, 1fr) 34px; }
+    .db-bars i { height: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* the cable goes back in, the light turns green, and things start moving again */
+    .js .cable .cb-l { transform: translateX(-58px); }
+    .js .cable .cb-r { transform: translateX(26px); }
+    .js .cable .cb-led { fill: var(--red); }
+    .plugs.seen .cb-l { animation: plug .5s .7s cubic-bezier(.5, 0, .3, 1.25) both; }
+    .plugs.seen .cb-r { animation: plug .5s .7s cubic-bezier(.5, 0, .3, 1.25) both; }
+    .plugs.seen .cb-led { animation: led .01s 1.16s linear both; }
+    .plugs.seen .cb-spark { animation: spark .5s 1.1s ease-out both; }
+    .plugs.seen .cb-flow { animation: flow 1.5s 1.35s linear 3; }
+    .plugs.seen .cb-r .cb-flow { animation-delay: 1.75s; }
+    @keyframes plug { to { transform: none; } }
+    @keyframes led { to { fill: var(--green); } }
+    @keyframes spark { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes flow { 0% { stroke-dashoffset: 6; opacity: .9; } 99% { opacity: .9; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+
+    .robot.seen .rb-eyes { animation: blink 3.6s 1s 4; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+    .js .thousand .th-on rect { opacity: .12; }
+    .thousand.seen .th-on rect { animation: lit .16s calc(var(--i) * 55ms + .15s) linear both; }
+    @keyframes lit { to { opacity: 1; } }
+    .js .dashb .db-chart svg { clip-path: inset(-6px 100% -6px -6px); }
+    .dashb.seen .db-chart svg { animation: wipe 1.6s .15s cubic-bezier(.3, .1, .3, 1) both; }
+    @keyframes wipe { to { clip-path: inset(-6px); } }
+    .thousand.seen .th-off { animation: ping 1.1s 1.7s ease-out 3; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes ping { 0% { transform: scale(3.4); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+    .servers.seen .sv-led { animation: link 1.7s var(--d) steps(1, end) 6; }
+    @keyframes link { 0% { opacity: 1; } 30% { opacity: .25; } 42% { opacity: 1; } 70% { opacity: .25; } 78% { opacity: 1; } }
+    .js .clock .ck-t path { opacity: .15; }
+    .clock.seen .ck-t path { animation: tick .3s var(--d) ease-out both; }
+    @keyframes tick { to { opacity: 1; } }
+    .session.seen .ss-us { animation: drift 1.6s .5s cubic-bezier(.4, 0, .2, 1) both; }
+    @keyframes drift { from { transform: translate(190px, 170px); } to { transform: translate(236px, 138px); } }
+    .session.seen .ss-bad { animation: out .2s 2.2s linear both; }
+    .session.seen .ss-good { animation: in .2s 2.2s linear both; }
+    @keyframes out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+    .flow.seen .fl-go path { animation: go 1.7s .3s ease-in-out 4 both; }
+    .flow.seen .fl-go path:nth-child(2) { animation-delay: .45s; }
+    .flow.seen .fl-go path:nth-child(3) { animation-delay: .6s; }
+    @keyframes go { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
+    .scan.seen .sc-beam { animation: beam 1.8s .3s ease-in-out 3 both; }
+    @keyframes beam { 0% { transform: translateY(-16px) rotate(-6deg); } 50% { transform: translateY(88px) rotate(-6deg); } 100% { transform: translateY(48px) rotate(-6deg); } }
+    .rescue.seen div + div i::after { animation: drop 1.1s .5s cubic-bezier(.6, 0, .2, 1) both; }
+    @keyframes drop { from { width: 100%; background: var(--red); } }
+    .quiz.seen .qz-time { animation: run 5s .4s linear both; }
+    @keyframes run { from { width: 108px; } to { width: 34px; } }
+    .photos.seen .ph-go { animation: march 1s .2s linear 6; }
+    @keyframes march { to { stroke-dashoffset: -13; } }
+    .ask-out .ask-msg { animation: pop .28s cubic-bezier(.2, .8, .3, 1.2) both; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+}

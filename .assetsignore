@@ -1,0 +1,12 @@
+# Kept in the repository, not published on the site
+.gitignore
+.git
+.github
+.claude
+.playwright-mcp
+node_modules
+/designs/build/
+/designs/**/*.css
+/cv/
+/CV*.pdf
+/business/

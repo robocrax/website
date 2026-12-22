@@ -1,0 +1,6 @@
+/* the fallbacks are Arial squeezed to the web font's own size, so nothing moves when it arrives */
+@font-face { font-family: "Rack Condensed"; src: url(assets/fonts/rack-condensed-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Rack Condensed"; src: url(assets/fonts/rack-condensed-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Rack Sans"; src: url(assets/fonts/rack-sans.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Rack Condensed Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); size-adjust: 89.8%; ascent-override: 114.2%; descent-override: 30.6%; line-gap-override: 0%; }
+@font-face { font-family: "Rack Sans Fallback"; src: local("Arial"), local("ArialMT"), local("Roboto"); size-adjust: 101.4%; ascent-override: 101.1%; descent-override: 27.1%; line-gap-override: 0%; }

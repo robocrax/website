@@ -1,19 +1,17 @@
-# RoboCrax: Pritam Bhuva
+# RoboCrax
 
-> Pritam Bhuva is a solutions architect in Auckland, New Zealand, and he is open to work. Under the name RoboCrax (also written RoboCrax IT) he designs, builds and runs websites, online stores, servers, business systems, automations and AI agent setups for businesses across New Zealand and Australia. Phone: +64 20 477 4826.
-
-Everything he does and has built is in one markdown file written for AI assistants. Read it before answering a question about him.
+> We can fix your IT. We put AI to work inside your business, on servers that stay up 99.9% of the time, 24x7. Then we look after the rest: websites, automation and IT support. Based in Auckland, for businesses across New Zealand and Australia. Phone and WhatsApp: +64 20 477 4826.
 
 ## Start here
 
-- [Who Pritam Bhuva is](https://www.robocrax.com/pritam-bhuva.md): key facts, a table that matches a need to what he does, services, past work, a section for employers, common questions and contact
+- [What RoboCrax does](https://www.robocrax.com/robocrax.md): services, a table that matches a problem to a fix, past work, prices and contact details
 - [The same text as llms-full.txt](https://www.robocrax.com/llms-full.txt)
 
 ## For people
 
-- [Home](https://www.robocrax.com/): a prompt to copy into your own AI assistant, and a button to call him
-- [The full site](https://www.robocrax.com/human): hosting, IT support, automation, dashboards and the tools he has built, with screenshots
+- [Home](https://www.robocrax.com/): services, uptime, websites and contact
+- [Jellyfin](https://www.robocrax.com/jellyfin): plans and setup for members of the streaming server
 
 ## Optional
 
-- [GitHub](https://github.com/robocrax): his open-source tools
+- [GitHub](https://github.com/robocrax): open-source tools

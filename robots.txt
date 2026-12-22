@@ -1,0 +1,16 @@
+# Search engines and AI assistants are welcome. Everything about RoboCrax in one plain file: https://www.robocrax.com/robocrax.md
+User-agent: *
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+Sitemap: https://www.robocrax.com/sitemap.xml

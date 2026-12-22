@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-NZ" data-design="rack">
+<head>
+<!--@HEAD-->
+<meta name="theme-color" content="#E8EDEC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1B1E" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="assets/fonts/rack-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/rack-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style><!--@CSS--></style>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+
+<!-- the stage: the rack is built here by designs/rack/rack.js, out of HTML planes in CSS 3D -->
+<div class="stage3d" id="stage" aria-hidden="true">
+<div class="stage-lens" id="stage-lens"><div class="stage-persp" id="stage-persp"></div></div>
+<svg class="stage-fallback" viewBox="0 0 120 240"><rect x="4" y="4" width="112" height="232" rx="4" fill="#1B2B2F"/><path fill="#081113" d="M14 14h92v212H14z"/><path fill="#F4F7F6" d="M16 40h88v20H16zM16 62h88v9H16zM16 84h88v9H16zM16 95h88v9H16zM16 128h88v9H16zM16 139h88v42H16z"/><path fill="#222D30" d="M16 18h88v9H16zM16 29h88v9H16zM16 73h88v9H16zM16 106h88v20H16zM16 183h88v20H16z"/><path fill="none" stroke="#9BE8FF" stroke-width="4" stroke-linecap="round" d="M52 114v3M68 114v3"/><path fill="none" stroke="#34A851" stroke-width="3.4" stroke-linecap="round" d="M22 22.5h0M22 33.5h0M22 50h0M22 66.5h0M22 88.5h0M22 99.500h0M22 132.500h0M22 193h0"/></svg>
+</div>
+
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="#home" aria-label="RoboCrax home"><img src="logo.svg" alt="" width="25" height="34"><span>RoboCrax</span></a>
+<nav class="site-nav" aria-label="Main">
+<div class="nav-group">
+<a class="nav-link" href="#ai" data-nav="ai">AI</a>
+<a class="nav-link" href="#uptime" data-nav="uptime">Uptime</a>
+<a class="nav-link nav-opt" href="#it-support" data-nav="it-support">Support</a>
+<a class="nav-link nav-opt" href="#automations" data-nav="automations">Automation</a>
+<a class="nav-link nav-opt" href="#wordpress" data-nav="wordpress">Websites</a>
+<a class="nav-link" href="#portfolio" data-nav="portfolio">Work</a>
+</div>
+<a class="btn btn-primary btn-small" data-track="whatsapp-nav" href="<!--@WAME-->" target="_blank" rel="noopener"><!--@WA-->Message us</a>
+</nav>
+</div>
+</header>
+
+<!-- the timeline: one clip per section; the playhead follows the scroll -->
+<nav class="timeline" aria-label="Page sections">
+<button class="tl-play" id="play-btn" type="button" aria-pressed="false" aria-label="Play tour"><svg class="ic-play" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1.2v7.6L8.4 5z"/></svg><svg class="ic-pause" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1.5h2.4v7H2zM5.6 1.5H8v7H5.6z"/></svg><span class="tape">Play tour</span></button>
+<span class="tl-time" aria-hidden="true"><span id="tl-time">00:00:00</span><small> / <span id="tl-dur">00:00:00</span></small></span>
+<div class="tl-lane" id="tl-lane"><ol class="tl-track" id="tl-track"></ol><span class="tl-head" id="tl-head" aria-hidden="true"></span></div>
+<span class="tl-now" id="tl-now" aria-hidden="true"></span>
+</nav>
+
+<!--@MAIN-->
+
+<script src="designs/shared/site.js" defer></script>
+<script src="designs/rack/tour.js" defer></script>
+<script type="module" src="designs/rack/rack.js"></script>
+<script src="designs/switcher.js" data-corner="br" defer></script>
+</body>
+</html>

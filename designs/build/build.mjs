@@ -1,86 +1,104 @@
-// Builds the other designs' pages from rack.html, which holds the site's copy.
-// Every page gets the same <main> and request modal as rack.html; only the edits listed in RULES differ,
-// except Bento, which then regroups <main> into bento boxes of tiles (bento.mjs) with the same copy.
-// jellyfin.html is not built here: it is its own page, in the Signal design only, edited by hand.
-// Edit the copy in rack.html, then run from the repo root: node designs/build/build.mjs [design ...]
-// It writes index.html (Signal) and bento.html from the tpl-*.html templates beside it.
+// build.mjs: writes the whole site from content.mjs. Run it from anywhere, it needs nothing installed:
+//     node designs/build/build.mjs
+//
+//   content.mjs           every word on the site
+//   art.mjs, icons.json   every drawing and icon
+//   tpl-*.html            the shell of each page: Dots (index.html), Rack, Bento and the Jellyfin page
+//   scenes.mjs            the sections of Dots and Rack, which share their markup
+//   bento.mjs             the same content as boxes of tiles
+//   text.mjs              robocrax.md, llms.txt and llms-full.txt, written for AI assistants
+//
+// index.html, rack.html, bento.html, jellyfin.html, robocrax.md, llms*.txt, robots.txt and sitemap.xml are generated:
+// edit the files above, never those.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bentoMain } from './bento.mjs';
+import { SITE, META, TAGLINE, PHONE, HOME, wa } from './content.mjs';
+import { WHATSAPP } from './art.mjs';
+import { scenes } from './scenes.mjs';
+import { bento } from './bento.mjs';
+import { markdown, llms } from './text.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const repo = path.resolve(here, '../..');
-const src = fs.readFileSync(path.join(repo, 'rack.html'), 'utf8').replace(/\r\n/g, '\n');
+const root = path.resolve(here, '../..');
+const read = (p) => fs.readFileSync(path.resolve(here, p), 'utf8').replace(/\r\n/g, '\n');
+const write = (name, text) => { fs.writeFileSync(path.join(root, name), text); console.log(`wrote ${name} (${(Buffer.byteLength(text) / 1024).toFixed(1)} KB)`); };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-const cut = (from, to) => {
-    const a = src.indexOf(from), b = src.indexOf(to, a);
-    if (a < 0 || b < 0) throw new Error(`markers not found: ${from} .. ${to}`);
-    return src.slice(a, b);
+// styles go into the page itself, so the first paint waits for nothing else: comments and spare spaces out
+const css = (...files) => files.map((f) => read(`../${f}`)).join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};,>]) ?/g, '$1').replace(/;}/g, '}').replace(/: /g, ':').trim();
+
+// what search engines and assistants read about the business
+const LD = {
+    '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE}/#business`,
+    name: 'RoboCrax', url: `${SITE}/`, slogan: TAGLINE, description: META.description, telephone: PHONE.replace(/ /g, ''),
+    logo: `${SITE}/icon-512.png`, image: `${SITE}/og.png`,
+    address: { '@type': 'PostalAddress', addressLocality: 'Auckland', addressCountry: 'NZ' },
+    areaServed: [{ '@type': 'Country', name: 'New Zealand' }, { '@type': 'Country', name: 'Australia' }],
+    sameAs: ['https://github.com/robocrax'],
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Services', itemListElement: ['AI implementation', 'Managed hosting with 99.9% uptime', 'Website design and care', 'IT support', 'Data and automation', 'Dashboards', 'Magento 2 development'].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })) },
 };
-const MAIN = cut('    <main id="main">', '\n\n    <!-- ================= REQUEST ACCESS MODAL') + '\n';
-const MODAL = cut('    <!-- ================= REQUEST ACCESS MODAL', '    <script>');
-const META = cut('    <meta name="viewport"', '    <link rel="preconnect"')
-    .replace(/    <meta name="theme-color"[^\n]*\n/g, '');
-const WA = src.match(/<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12\.04[^"]*"\/><\/svg>/)[0];
 
-const RACK_SERVICES = 'Each one lives on its own shelf in the rack; scroll on to see them one at a time.';
+const head = ({ title, description, og, canonical, ld, home }) => `<meta charset="utf-8">
+<title>${title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${canonical}">
+${home ? '<link rel="alternate" type="text/markdown" href="/robocrax.md" title="RoboCrax in plain text">\n' : ''}<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoboCrax">
+<meta property="og:locale" content="en_NZ">
+<meta property="og:url" content="${canonical}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(og)}">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${TAGLINE}. RoboCrax, Auckland.">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('js');${home ? "/* links from the first Jellyfin site and the old homepage guide */if(/^#(quick-connect|tv-setup)$/.test(location.hash))location.replace('jellyfin#quick-connect');" : ''}</script>${ld ? `
+<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}`;
 
-// [find, replace] pairs, each must match exactly once; { section } limits a pair to one section
-const RULES = {
-    signal: [
-        [RACK_SERVICES, 'Scroll on to see them one at a time.'],
-    ],
-    bento: [
-        [RACK_SERVICES, 'Each one has a box of its own; scroll on to open them one at a time.'],
-    ],
-};
-// designs whose <main> is regrouped after the rules
-const TRANSFORM = { bento: bentoMain };
-
-function sectionBounds(html, id) {
-    const a = html.indexOf(`<section id="${id}"`);
-    if (a < 0) throw new Error(`section ${id} not found`);
-    const b = html.indexOf('</section>', a);
-    return [a, b];
+function page(tpl, file, parts) {
+    let out = read(tpl);
+    for (const [key, val] of Object.entries({ WA: WHATSAPP, WAME: esc(wa("Hi, we'd like some help with our IT")), STATUS: HOME.status, ...parts })) out = out.replaceAll(`<!--@${key}-->`, () => val);
+    const left = out.match(/<!--@\w+-->/);
+    if (left) throw new Error(`${tpl}: nothing to put in ${left[0]}`);
+    write(file, out);
 }
 
-function applyRules(html, rules, design) {
-    for (const r of rules) {
-        const [find, replace, section] = Array.isArray(r) ? [r[0], r[1], null] : [r.find, r.replace, r.section];
-        let [a, b] = section ? sectionBounds(html, section) : [0, html.length];
-        const scope = html.slice(a, b);
-        const count = scope.split(find).length - 1;
-        if (count !== 1) throw new Error(`[${design}] expected 1 match, found ${count}: ${find.slice(0, 60)}${section ? ` in #${section}` : ''}`);
-        html = html.slice(0, a) + scope.replace(find, () => replace) + html.slice(b);
-    }
-    return html;
-}
+const HOMEPAGE = head({ title: META.title, description: META.description, og: META.og, canonical: `${SITE}/`, ld: LD, home: true });
+page('tpl-signal.html', 'index.html', { HEAD: HOMEPAGE, CSS: css('signal/fonts.css', 'signal/signal.css', 'shared/art.css'), MAIN: scenes('signal') });
+page('tpl-rack.html', 'rack.html', { HEAD: HOMEPAGE, CSS: css('rack/fonts.css', 'rack/page.css', 'rack/rack.css', 'shared/art.css'), MAIN: scenes('rack') });
+page('tpl-bento.html', 'bento.html', { HEAD: HOMEPAGE, CSS: css('bento/fonts.css', 'bento/bento.css', 'shared/art.css'), MAIN: bento() });
+page('tpl-jellyfin.html', 'jellyfin.html', {
+    HEAD: head({ title: 'Jellyfin streaming | RoboCrax', description: 'Private, ad-free Jellyfin streaming on dedicated hardware. Plans, setup and the Smart TV Quick Connect guide.', og: 'Private, ad-free streaming for your household, with a free trial to start.', canonical: `${SITE}/jellyfin` }),
+    CSS: css('signal/fonts.css', 'signal/signal.css', 'signal/jellyfin.css'),
+});
 
-// Signal is the default landing page
-const OUT = { signal: 'index.html' };
+const md = markdown();
+write('robocrax.md', md);
+write('llms-full.txt', md);
+write('llms.txt', llms());
+// AI assistants are named because some only look for their own entry. Content-Signal (contentsignals.org) says yes to search
+// and AI answers and, as on the client sites, nothing about training AI models
+const AI_AGENTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended'];
+write('robots.txt', `# Search engines and AI assistants are welcome. Everything about RoboCrax in one plain file: ${SITE}/robocrax.md
+User-agent: *
+${AI_AGENTS.map((a) => `User-agent: ${a}`).join('\n')}
+Content-Signal: search=yes, ai-input=yes
+Allow: /
 
-const only = process.argv.slice(2);
-for (const design of Object.keys(RULES)) {
-    if (only.length && !only.includes(design)) continue;
-    const tplPath = path.join(here, `tpl-${design}.html`);
-    if (!fs.existsSync(tplPath)) { console.log(`skip ${design} (no template)`); continue; }
-    const tpl = fs.readFileSync(tplPath, 'utf8').replace(/\r\n/g, '\n');
-    let main = applyRules(MAIN, RULES[design], design);
-    if (TRANSFORM[design]) main = TRANSFORM[design](main);
-    // a template may splice extra markup into a section: <!--@INTO:id:position-->...<!--@END-->
-    const extras = [...tpl.matchAll(/<!--@INTO:([\w-]+):(start|end)-->\n?([\s\S]*?)<!--@END-->\n?/g)];
-    for (const [, id, where, markup] of extras) {
-        const [a, b] = sectionBounds(main, id);
-        if (where === 'end') main = main.slice(0, b) + markup.replace(/\s+$/, '\n') + '        ' + main.slice(b);
-        else { const open = main.indexOf('>', a) + 1; main = main.slice(0, open) + '\n' + markup.replace(/\s+$/, '') + main.slice(open); }
-    }
-    let out = tpl.replace(/<!--@INTO:[\s\S]*?<!--@END-->\n?/g, '').replaceAll('<!--@WA-->', WA);
-    for (const [key, val] of [['META', META], ['MAIN', main], ['MODAL', MODAL]]) {
-        if (!out.includes(`<!--@${key}-->`)) throw new Error(`[${design}] template is missing <!--@${key}-->`);
-        out = out.replace(`<!--@${key}-->`, () => val.replace(/\s+$/, ''));
-    }
-    const file = OUT[design] || `${design}.html`;
-    fs.writeFileSync(path.join(repo, file), out);
-    console.log(`wrote ${file} (${out.length} bytes)`);
+Sitemap: ${SITE}/sitemap.xml
+`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/jellyfin', '/robocrax.md'].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+
+// the last word: the site speaks as "we", and writes its own name properly
+for (const f of ['index.html', 'rack.html', 'bento.html', 'jellyfin.html', 'robocrax.md', 'llms.txt']) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
+    const bad = text.match(/.{0,30}(\bI(?:'m|'ll|'ve|'d)?\b(?! send it)|\bRobocrax\b|\bROBOCRAX\b).{0,30}/);
+    if (bad) console.warn(`  check the wording in ${f}: "${bad[0].trim()}"`);
 }

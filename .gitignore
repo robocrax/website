@@ -1,3 +1,7 @@
 # Private CV and cover letters: never publish with the site
 /cv/
 /CV*.pdf
+# Private invoices and business records
+/business/
+# Browser automation scratch files
+/.playwright-mcp/

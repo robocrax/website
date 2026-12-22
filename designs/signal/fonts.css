@@ -1,0 +1,5 @@
+/* the fallbacks are Arial stretched to the web font's own size, so nothing moves when it arrives */
+@font-face { font-family: "Unbounded"; src: url(assets/fonts/unbounded.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(assets/fonts/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Unbounded Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); size-adjust: 129.6%; ascent-override: 76.8%; descent-override: 18.9%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback"; src: local("Arial"), local("ArialMT"), local("Roboto"); size-adjust: 102.7%; ascent-override: 94.5%; descent-override: 24.4%; line-gap-override: 0%; }

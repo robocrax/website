@@ -1,5 +1,5 @@
-/* site.js — what every design preview shares: the analytics hook, which section is current, the Jellyfin
-   client picker and the request-access form. Each design's own script draws its stage and listens for
+/* site.js: what every design shares: the analytics hook, which section is current, the drawings that come alive as
+   they scroll into view, and the example agent. Each design's own script draws its stage and listens for
    'site:frame' (every scroll frame: the current section, the next one and how far the page is between them)
    and 'site:section' (when the current section changes). */
 (() => {
@@ -16,24 +16,22 @@
 
     // ---------- the current section ----------
     const scenes = Array.from(document.querySelectorAll('main [data-stage]'));
-    const navRequest = document.getElementById('nav-request-btn');
-    const navContact = document.getElementById('nav-contact-btn');
     // header links that stay lit while you read the sections they lead into
-    const SUB = {
-        services: ['wordpress', 'it-support', 'automations', 'how'],
-        tools: ['respond', 'nzquiz', 'atem', 'heartbeats', 'gpmc', 'magento'],
-    };
+    const SUB = { automations: ['dashboards'], portfolio: ['tools'] };
 
     const Site = window.Site = {
         scenes,
         tops: [],
         maxScroll: 1,
         index: -1,
+        frozen: false,    // while a form covers the page, the current section stays put
         track,
         // the line down the viewport that decides which section is current; a design may replace it
         probe: () => window.innerHeight * 0.42,
         // how far ahead of the next section the stage starts travelling toward it; a design may replace it
         span: () => window.innerHeight * 0.5,
+        // where a link to something on this page takes you; a design may replace it
+        land: (target) => target.scrollIntoView({ behavior: 'instant', block: 'start' }),
         measure,
         update,
     };
@@ -46,34 +44,24 @@
         update();
     }
 
+    const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
     let firstActive = true;
     function setActive(i) {
         if (i === Site.index) return;
         Site.index = i;
         const s = scenes[i];
         if (s.dataset.title) document.title = s.dataset.title;
-
-        // "Request access" in the header only around the streaming sections; the Jellyfin page has no
-        // "Message me" button and shows "Request access" throughout
-        if (navRequest && navContact) {
-            const streaming = s.id === 'jellyfin' || s.id === 'tv-setup';
-            navRequest.hidden = !streaming;
-            navContact.hidden = streaming;
-        }
-
-        document.querySelectorAll('[data-nav]').forEach((a) => {
+        navLinks.forEach((a) => {
             const key = a.dataset.nav;
-            const current = key === s.id || (SUB[key] || []).includes(s.id);
-            if (current) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+            if (key === s.id || (SUB[key] || []).includes(s.id)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
         });
         window.dispatchEvent(new CustomEvent('site:section', { detail: { index: i, id: s.id, stage: s.dataset.stage, marker: s.dataset.marker } }));
         if (!firstActive) track(`view-${s.id}`);
         firstActive = false;
     }
 
-    let frozen = false;   // while the request form covers the page, the current section stays put
     function update() {
-        if (!scenes.length || frozen) return;
+        if (!scenes.length || Site.frozen) return;
         const y = window.scrollY;
         const probe = y + Site.probe();
         const tops = Site.tops;
@@ -103,7 +91,7 @@
     const settle = () => {
         const id = decodeURIComponent(location.hash.slice(1));
         const target = id && document.getElementById(id);
-        if (target && !userMoved) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (target && !userMoved) Site.land(target);
     };
     window.addEventListener('load', settle);
     if (document.fonts) document.fonts.ready.then(settle);
@@ -113,84 +101,64 @@
     window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
     if (document.fonts) document.fonts.ready.then(measure);
-    // images and the request form change the page height as they load
+    // opening an answer or a late picture changes the page height
     if ('ResizeObserver' in window) new ResizeObserver(() => measure()).observe(document.body);
     measure();
 
-    // ---------- recommend a Jellyfin client for the visitor's device ----------
-    function detectClientPlatform() {
-        const ua = navigator.userAgent || navigator.vendor || window.opera;
-        let descText, btnText, btnHref;
-
-        if (/android/i.test(ua)) {
-            if (/tv|smarttv|googletv|appletv|hbbtv|pov_tv|netcast.tv/i.test(ua)) {
-                descText = 'Detected: <strong>Android TV / Smart TV</strong>. We recommend <strong>Fladder</strong> for native TV navigation.';
-                btnHref = 'https://play.google.com/store/apps/details?id=nl.jknaapen.fladder';
-                btnText = 'Get Fladder on Google Play';
-            } else {
-                descText = 'Detected: <strong>Android Mobile / Tablet</strong>. We recommend <strong>Findroid</strong> for modern playback.';
-                btnHref = 'https://play.google.com/store/apps/details?id=dev.jdtech.jellyfin';
-                btnText = 'Get Findroid on Google Play';
-            }
-        } else if (/iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-            descText = 'Detected: <strong>Apple iOS / iPadOS</strong>. We recommend the official <strong>Jellyfin Mobile</strong> client.';
-            btnHref = 'https://apps.apple.com/us/app/jellyfin-mobile/id1480192618';
-            btnText = 'Get Jellyfin on the App Store';
-        } else if (/Macintosh|Mac OS X/i.test(ua)) {
-            descText = 'Detected: <strong>macOS Desktop</strong>. Download <strong>Jellyfin Media Player v2</strong>.';
-            btnHref = 'https://github.com/jellyfin/jellyfin-media-player/releases';
-            btnText = 'Download for Mac';
-        } else if (/Windows/i.test(ua)) {
-            descText = 'Detected: <strong>Windows PC</strong>. Download <strong>Jellyfin Media Player v2</strong>.';
-            btnHref = 'https://github.com/jellyfin/jellyfin-media-player/releases';
-            btnText = 'Download for Windows';
-        } else if (/Linux/i.test(ua)) {
-            descText = 'Detected: <strong>Linux Desktop</strong>. Download <strong>Jellyfin Media Player v2</strong>.';
-            btnHref = 'https://github.com/jellyfin/jellyfin-media-player/releases';
-            btnText = 'Download for Linux';
-        } else {
-            descText = 'Detected: <strong>Web / Universal Client</strong>. Browse official client downloads.';
-            btnHref = 'https://jellyfin.org/downloads/clients/';
-            btnText = 'Browse all clients';
-        }
-
-        const desc = document.getElementById('jellyfin-detected-client-desc');
-        const btn = document.getElementById('jellyfin-detected-client-btn');
-        if (desc && btn) { desc.innerHTML = descText; btn.href = btnHref; btn.textContent = btnText; }
+    // ---------- drawings wait for you to reach them, then play ----------
+    const art = document.querySelectorAll('.art, .dashb');
+    if (!('IntersectionObserver' in window)) art.forEach((el) => el.classList.add('seen'));
+    else {
+        const io = new IntersectionObserver((list) => list.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('seen');
+            io.unobserve(e.target);
+        }), { threshold: .35 });
+        art.forEach((el) => io.observe(el));
     }
-    detectClientPlatform();
 
-    // ---------- request-access modal (the jfa-go form loads only when first opened) ----------
-    const modal = document.getElementById('invite-modal');
-    if (modal) {
-        let lastFocus = null;
-        const openModal = () => {
-            const frame = modal.querySelector('iframe');
-            if (!frame.src) frame.src = frame.dataset.src;
-            lastFocus = document.activeElement;
-            frozen = true;
-            // lock the page without losing the scrollbar's width, so nothing behind the form reflows
-            const bar = window.innerWidth - document.documentElement.clientWidth;
-            modal.hidden = false;
-            document.body.style.overflow = 'hidden';
-            if (bar > 0) document.body.style.paddingRight = `${bar}px`;
-            modal.querySelector('[data-close-invite]').focus({ preventScroll: true });   // focus moves; the page doesn't
-            window.dispatchEvent(new Event('site:modal'));
-            track('request-access-opened');
+    // ---------- opening one answer closes another ----------
+    // The one you tapped stays where it was on the screen, whatever closed above it. (Safari doesn't do that itself.)
+    const answers = [...document.querySelectorAll('details[name]')];
+    Site.hold = (el, change) => {
+        const page = document.documentElement, y = el.getBoundingClientRect().top, until = performance.now() + 450;
+        let held = true;
+        const letGo = () => { held = false; };
+        const by = ['touchstart', 'wheel', 'keydown'];
+        by.forEach((ev) => window.addEventListener(ev, letGo, { passive: true }));
+        page.style.overflowAnchor = 'none';
+        change();
+        // the answers may slide open and shut, so hold on until they have finished, or until you scroll
+        const step = () => {
+            const off = el.getBoundingClientRect().top - y;
+            if (held && Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: 'instant' });
+            if (held && performance.now() < until) { requestAnimationFrame(step); return; }
+            page.style.overflowAnchor = '';
+            by.forEach((ev) => window.removeEventListener(ev, letGo));
         };
-        const closeModal = () => {
-            modal.hidden = true;
-            document.body.style.overflow = '';
-            document.body.style.paddingRight = '';
-            frozen = false;
-            if (lastFocus) lastFocus.focus({ preventScroll: true });
-            update();
+        step();
+    };
+    // a design may put its own motion around it
+    Site.toggle = Site.hold;
+    answers.forEach((d) => d.querySelector('summary').addEventListener('click', (e) => {
+        e.preventDefault();
+        Site.toggle(d, () => {
+            const open = !d.open;
+            answers.forEach((o) => { if (o !== d && o.getAttribute('name') === d.getAttribute('name')) o.open = false; });
+            d.open = open;
+        });
+    }));
+
+    // ---------- the example agent: it does nothing until you say yes ----------
+    document.querySelectorAll('[data-ask]').forEach((box) => {
+        const out = box.querySelector('.ask-out');
+        const answer = (kind, reply) => {
+            if (box.dataset.done) return;
+            box.dataset.done = kind;
+            out.textContent = reply;
+            track(`ask-${kind}`);
         };
-        if (navRequest) navRequest.addEventListener('click', openModal);
-        document.querySelectorAll('[data-open-invite]').forEach((b) => b.addEventListener('click', openModal));
-        modal.querySelector('[data-close-invite]').addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
-        window.addEventListener('hashchange', () => { if (!modal.hidden) closeModal(); });   // following a link always dismisses the form
-    }
+        box.querySelector('[data-ask-yes]').addEventListener('click', () => answer('yes', "Sent. A copy is in the customer's file, and I'll follow up on Thursday if they go quiet."));
+        box.querySelector('[data-ask-no]').addEventListener('click', () => answer('no', 'No problem. What should I change?'));
+    });
 })();

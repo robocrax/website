@@ -1,18 +1,15 @@
-/* bento.js — the Bento design's motion and its island, after the bento transitions in Apple's keynotes.
-   Every box opens on its main card, zoomed in to fill the screen. Scroll, and the card shrinks into its place
-   in the box while the other cards slide in from beyond it, each from its own side. Scroll again, and the whole
-   box slides up and away as the next box's main card, zoomed in, comes up with it; the next scroll zooms that
-   one out. The page opens on the first box's main card, so the first scroll zooms out the intro. It all follows
-   the scroll, so it plays backwards too; with a mouse or trackpad, a scroll that stops partway finishes in the
-   direction you were going, so one notch of the wheel is one step. On phones the cards below the first screen rise in as you reach them.
-   The island at the top is the site's progress bar: one dot per box, with a gap between chapters (on phones, one
-   dot per chapter). The box you're in is a bar that fills as you read it, and the ones you've read light up in
-   their chapter's LED colour, as on the rack. "Message me" sits beside it; opening it shows a map of every
-   chapter. site.js does the rest: which box is current, the page title, swapping "Message me" for "Request access"
-   around Jellyfin, and the request form. */
+/* bento.js: the Bento design's motion and its island, after the bento transitions in Apple's keynotes.
+   On a desktop every box opens on its lead tile, zoomed in to fill the screen. Scroll, and the tile shrinks into its
+   place while the others slide in from beyond it, each from its own side. Scroll again, and the whole box slides up
+   and away as the next box's lead tile, zoomed in, comes up with it. It all follows the scroll, so it plays backwards
+   too; with a mouse or trackpad, a scroll that stops partway finishes in the direction you were going, so one notch
+   of the wheel is one step.
+   On phones and tablets the boxes are one plain mosaic: no zoom, nothing pinned, nothing moved by script.
+   The island at the top is the site's progress bar, one dot per section. The one you're in is a bar that fills as you
+   read it. Opening it shows a map of every section. site.js does the rest. */
 (() => {
     'use strict';
-    const root = document.documentElement;
+    const root = document.documentElement, Site = window.Site;
     const secs = [...document.querySelectorAll('main > .bs')];
     if (!secs.length) return;
     const wide = matchMedia('(min-width: 1024px)');
@@ -20,36 +17,48 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
     // a box is current once it covers half the screen
-    if (window.Site) window.Site.probe = () => window.innerHeight * 0.5;
+    Site.probe = () => window.innerHeight * .5;
 
     // ---------- where everything sits, before any motion is applied ----------
     // Each section is its box, then a stretch of scrolling (its ::after) during which the box holds still under the
-    // island while its main card zooms out: a box's zoom runs from its top to top + z.
-    let V = window.innerHeight, W = root.clientWidth, boxes = [];
+    // island while its lead tile zooms out: a box's zoom runs from its top to top + z.
+    let V = window.innerHeight, W = root.clientWidth, boxes = [], zoomed = false;
     const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
     const inSlide = (el, slide) => {
         let x = 0, y = 0;
         for (let e = el; e && e !== slide; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
         return { x, y };
     };
+    // put every tile back exactly as the stylesheet has it
+    function flat() {
+        zoomed = false;
+        document.querySelectorAll('main .tile').forEach((t) => { t.style.transform = t.style.opacity = ''; t.classList.remove('zooming', 'away', 'moving'); });
+        document.querySelectorAll('.zoom-bg').forEach((b) => b.remove());
+    }
     function measure() {
         V = window.innerHeight;
         W = root.clientWidth;
         root.classList.toggle('deck', wide.matches && mouse.matches && V >= 600);
+        if (!wide.matches) {
+            if (zoomed) flat();
+            boxes = secs.map((sec) => ({ sec, top: docTop(sec), h: sec.offsetHeight, z: 0 }));
+            island(window.scrollY);
+            return;
+        }
+        zoomed = true;
         const R = parseFloat(getComputedStyle(root).getPropertyValue('--r')) || 28;
         boxes = secs.map((sec) => {
             const slide = sec.querySelector('.slide');
             const h = slide.offsetHeight;
             const all = [...slide.querySelectorAll('.tile')];
-            // the main card: the box's opening tile, or the one that stands out in a box of websites
-            const el = all.find((t) => t.matches('.t-hero, .t-head, .t-feature, .t-more')) || all[0];
+            const el = slide.querySelector('.lead') || all[0];
             el.classList.remove('zooming');
             const L = { el, ...inSlide(el, slide), w: el.offsetWidth, h: el.offsetHeight, R, s: null };
             // zoomed in, its words are as big as fits on the screen under the island, and never smaller than they are
-            const top = parseFloat(getComputedStyle(slide).paddingTop) || 76, side = Math.max(16, W * 0.05);
-            L.big = Math.max(1, Math.min(1.7, (W - 2 * side) / L.w, (V - top - side * 0.6) / L.h));
+            const top = parseFloat(getComputedStyle(slide).paddingTop) || 76, side = Math.max(16, W * .05);
+            L.big = Math.max(1, Math.min(1.7, (W - 2 * side) / L.w, (V - top - side * .6) / L.h));
             L.bx = (W - L.w * L.big) / 2;
-            L.by = top + (V - top - side * 0.6 - L.h * L.big) / 2;
+            L.by = top + (V - top - side * .6 - L.h * L.big) / 2;
             // its background is drawn on a card of its own, which can fill the screen while the words keep their shape
             let bg = slide.querySelector(':scope > .zoom-bg');
             if (!bg) {
@@ -58,21 +67,20 @@
                 bg.setAttribute('aria-hidden', 'true');
                 slide.prepend(bg);
             }
-            const cs = getComputedStyle(el);
-            Object.assign(bg.style, { left: `${L.x}px`, top: `${L.y}px`, width: `${L.w}px`, height: `${L.h}px`, backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage });
+            Object.assign(bg.style, { left: `${L.x}px`, top: `${L.y}px`, width: `${L.w}px`, height: `${L.h}px`, backgroundColor: getComputedStyle(el).backgroundColor });
             L.bg = bg;
             const cx = L.x + L.w / 2, cy = L.y + L.h / 2;
             const others = all.filter((t) => t !== el).map((t) => {
                 const at = inSlide(t, slide), w = t.offsetWidth, th = t.offsetHeight;
-                // the cards on screen when the zoom ends slide in from beyond the main card;
-                // on a phone, the ones further down rise in as you scroll to them
-                const zoomIn = at.y < V * 0.85;
+                // the tiles on screen when the zoom ends slide in from beyond the lead; in a box taller than the
+                // screen, the ones further down rise in as you scroll to them
+                const zoomIn = at.y < V * .85;
                 let dx = at.x + w / 2 - cx, dy = at.y + th / 2 - cy;
                 const d = Math.hypot(dx, dy) || 1;
                 dx /= d; dy /= d;
                 return { el: t, y: at.y, h: th, dx, dy, d, zoomIn, rank: 0, s: null };
             });
-            // the nearest cards land first
+            // the nearest tiles land first
             const near = others.filter((t) => t.zoomIn).sort((a, b) => a.d - b.d);
             near.forEach((t, k) => { t.rank = near.length > 1 ? k / (near.length - 1) : 0; });
             // s: null, so the next frame writes every style afresh, whatever an earlier measure left
@@ -84,19 +92,17 @@
     // ---------- every frame: only the boxes on screen, and only what changed ----------
     const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const out = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
-    const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const lerp = (a, b, t) => a + (b - a) * t;
-    let index = -1;
     function frame() {
         const y = window.scrollY;
-        for (let i = 0; i < boxes.length; i++) {
-            const b = boxes[i];
+        if (zoomed) for (const b of boxes) {
             if (b.top - y > V || b.top + b.z + b.h - y < 0) continue;
             // how far this box's zoom has gone
             const p = b.z > 0 ? clamp((y - b.top) / b.z) : 1;
 
-            // the main card shrinks first...
-            const L = b.lead, zc = inOut(clamp(p / 0.72));
+            // the lead tile shrinks first...
+            const L = b.lead, zc = inOut(clamp(p / .72));
             const ls = zc >= 1 ? '' : zc.toFixed(4);
             if (ls !== L.s) {
                 L.s = ls;
@@ -117,11 +123,11 @@
             }
 
             // ...then the others slide in from beyond it, the nearest first
-            const vt = b.top - y, far = Math.max(W, V) * 0.6;
+            const vt = b.top - y, far = Math.max(W, V) * .6;
             for (const t of b.others) {
                 const q = t.zoomIn
-                    ? out(clamp((p - 0.3 - 0.22 * t.rank) / 0.48))
-                    : out(clamp((V - (vt + t.y)) / Math.max(1, Math.min(t.h, V * 0.6))));
+                    ? out(clamp((p - .3 - .22 * t.rank) / .48))
+                    : out(clamp((V - (vt + t.y)) / Math.max(1, Math.min(t.h, V * .6))));
                 const s = q >= 1 ? '' : q.toFixed(4);
                 if (s === t.s) continue;
                 t.s = s;
@@ -134,9 +140,9 @@
                 t.el.classList.add('moving');
                 const off = (1 - q) * (t.zoomIn ? far : 44);
                 const ox = t.zoomIn ? t.dx * off : 0, oy = t.zoomIn ? t.dy * off : off;
-                t.el.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) scale(${(0.92 + 0.08 * q).toFixed(4)})`;
+                t.el.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) scale(${(.92 + .08 * q).toFixed(4)})`;
                 t.el.style.opacity = q.toFixed(3);
-                t.el.classList.toggle('away', q < 0.5);
+                t.el.classList.toggle('away', q < .5);
             }
         }
         island(y);
@@ -150,23 +156,23 @@
         const y = window.scrollY;
         for (let i = 0; i < boxes.length; i++) {
             const b = boxes[i], n = boxes[i + 1];
-            // a main card partway through zooming out
+            // a lead tile partway through zooming out
             if (b.z > 0 && y > b.top + 1 && y < b.top + b.z - 1) {
                 const p = (y - b.top) / b.z;
-                go((dir > 0 ? p > 0.04 : p > 0.96) ? b.top + b.z : b.top);
+                go((dir > 0 ? p > .04 : p > .96) ? b.top + b.z : b.top);
                 return;
             }
             // the next box partway up the screen
             const t = n ? n.top - y : 0;
             if (n && t > 1 && t < V - 1) {
                 const p = 1 - t / V;
-                go((dir > 0 ? p > 0.04 : p > 0.96) ? n.top : n.top - V);
+                go((dir > 0 ? p > .04 : p > .96) ? n.top : n.top - V);
                 return;
             }
         }
     }
 
-    // ---------- the keys: a glide from stop to stop, drawn here so the page and its cards move in the same frame ----------
+    // ---------- the keys: a glide from stop to stop, drawn here so the page and its tiles move in the same frame ----------
     // The browser's own smooth scroll won't do: Windows with animation effects off turns it off, and that setting also
     // reports reduced motion, so a key press would jump. A glide is a cubic from where the page is, at the speed it's
     // going, so a second press joins on without a jolt. The zoom has an ease of its own, so a glide along it keeps some
@@ -181,7 +187,7 @@
     function glide(to) {
         const from = window.scrollY, d = to - from, v = glider ? glider.v : null;
         const zoom = boxes.some((b) => b.z && Math.min(from, to) >= b.top - 2 && Math.max(from, to) <= b.top + b.z + 2);
-        const ms = zoom ? GLIDE_ZOOM : GLIDE, end = zoom ? d * 0.7 : 0, start = v === null ? end : v * ms;
+        const ms = zoom ? GLIDE_ZOOM : GLIDE, end = zoom ? d * .7 : 0, start = v === null ? end : v * ms;
         stopGlide();
         const g = glider = { to, ms, t0: performance.now(), v: 0, raf: 0 };
         const tick = (now) => {
@@ -207,8 +213,6 @@
         if (!down && !up) { if (e.key !== 'Shift') stopGlide(); return; }
         const t = e.target;
         if (t.closest && t.closest(space ? 'input, textarea, select, button, summary, [contenteditable]' : 'input, textarea, select, [contenteditable]')) return;
-        const modal = document.getElementById('invite-modal');
-        if (modal && !modal.hidden) return;
         if (e.repeat && glider && performance.now() - glider.t0 < glider.ms - FLOW) { e.preventDefault(); return; }
         const stops = [];
         boxes.forEach((b) => { if (b.z) stops.push(b.top); stops.push(b.top + b.z); if (b.h > V) stops.push(b.top + b.z + b.h - V); });
@@ -225,151 +229,97 @@
     window.addEventListener('scroll', () => {
         const y = window.scrollY;
         if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y; }
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(settle, 140);
+        if (zoomed) { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 140); }
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => { ticking = false; frame(); });
     }, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('load', measure);
-    if (document.fonts) document.fonts.ready.then(measure);
-    // images and the request form change heights as they load
-    if ('ResizeObserver' in window) {
-        const ro = new ResizeObserver(() => measure());
-        secs.forEach((s) => ro.observe(s.querySelector('.slide')));
-    }
+    // whatever changes the layout tells site.js, which passes it on
+    window.addEventListener('site:measure', measure);
+    wide.addEventListener('change', measure);
 
-    // ---------- keyboard: a link in a box that hasn't opened yet opens that box ----------
+    // ---------- links to a tile, and the Tab key, open the box it is in ----------
+    // the box open, scrolled far enough down it to show the element
+    function reveal(el, b, behavior = 'instant') {
+        let top = 0;
+        for (let e = el; e && e !== b.slide; e = e.offsetParent) top += e.offsetTop;
+        const open = b.top + b.z, foot = open + Math.max(0, b.h - V), y = window.scrollY;
+        const at = open - y + top, tall = Math.min(el.offsetHeight, V - 100);
+        if (y >= open - 1 && y <= foot + 1 && at >= 70 && at + tall <= V) return;
+        window.scrollTo({ top: open + Math.min(Math.max(0, top - V * .35), Math.max(0, b.h - V)), behavior });
+    }
+    const boxOf = (el) => zoomed && boxes.find((b) => b.slide.contains(el));
     document.addEventListener('focusin', (e) => {
-        const sec = e.target.closest && e.target.closest('main > .bs');
-        if (!sec) return;
-        const b = boxes.find((bx) => bx.sec === sec);
+        const b = e.target.matches && e.target.matches(':focus-visible') && boxOf(e.target);
+        if (b) requestAnimationFrame(() => reveal(e.target, b));
+    });
+    Site.land = (target) => { const b = boxOf(target); if (b) reveal(target, b); else target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href^="#"]'), target = a && document.getElementById(a.hash.slice(1)), b = target && boxOf(target);
         if (!b) return;
-        requestAnimationFrame(() => {
-            let top = 0;
-            for (let el = e.target; el && el !== b.slide; el = el.offsetParent) top += el.offsetTop;
-            // it shows once its box has zoomed out and it's on screen below the island
-            const open = b.top + b.z, foot = open + Math.max(0, b.h - V), y = window.scrollY;
-            const at = open - y + top, tall = Math.min(e.target.offsetHeight, V - 100);
-            if (y >= open - 1 && y <= foot + 1 && at >= 70 && at + tall <= V) return;
-            // the box open, scrolled far enough down it to show the link
-            window.scrollTo({ top: open + Math.min(Math.max(0, top - V * 0.35), Math.max(0, b.h - V)), behavior: 'instant' });
-        });
+        e.preventDefault();
+        history.pushState(null, '', a.hash);
+        reveal(target, b, 'smooth');
     });
 
-    // ---------- the island ----------
-    const dotsEl = document.getElementById('i-dots');
-    const chaptersEl = document.getElementById('i-chapters');
-    const nameEl = document.getElementById('i-name');
-    const toggle = document.getElementById('i-track');
-    const mapEl = document.getElementById('i-map');
-    const islandEl = document.getElementById('island');
-    const LED = { Hosting: 'g', 'IT support': 'g', Automation: 'g', Tools: 'b', Jellyfin: 'a', 'TV setup': 'a' };
-    const label = (s) => {
-        const parts = (s.dataset.title || '').split(' | ').filter((p) => p !== 'RoboCrax');
-        return parts[0] || s.dataset.marker;
+    // ---------- opening a "what's broken" tile: the tiles around it move over instead of jumping ----------
+    const fixes = [...document.querySelectorAll('.fix')];
+    Site.toggle = (d, change) => {
+        // the box keeps its height on a desktop, so there the page stays put; on a phone the tile you tapped does
+        const run = () => (zoomed ? change() : Site.hold(d, change));
+        if (reduced.matches || !document.startViewTransition) { run(); return; }
+        fixes.forEach((f, k) => { f.style.viewTransitionName = `fix-${k}`; });
+        document.startViewTransition(run).finished.finally(() => fixes.forEach((f) => { f.style.viewTransitionName = ''; }));
     };
-    // chapters: boxes in a row that share a marker
+
+    // ---------- the island ----------
+    const dotsEl = document.getElementById('i-dots'), nameEl = document.getElementById('i-name'), toggle = document.getElementById('i-track');
+    const mapEl = document.getElementById('i-map'), islandEl = document.getElementById('island');
+    const LED = { Fixes: 'red', AI: 'green', Uptime: 'green', Support: 'green', Automation: 'green', Dashboards: 'green', Websites: 'green', Work: 'blue', Built: 'blue' };
+    // sections: boxes in a row that share a marker
     const chapters = [];
     secs.forEach((s, i) => {
         const name = s.dataset.marker, last = chapters[chapters.length - 1];
-        if (last && last.name === name) last.idx.push(i); else chapters.push({ name, idx: [i] });
+        if (last && last.name === name) last.to = i; else chapters.push({ name, from: i, to: i, title: s.dataset.title.split(' | ')[0] });
     });
-    const chapterOf = [];
-    chapters.forEach((c, k) => c.idx.forEach((i) => { chapterOf[i] = k; }));
-
-    const dots = secs.map((s, i) => {
-        const d = document.createElement('i');
-        const c = chapters[chapterOf[i]];
-        if (c.idx[0] === i) d.className = 'ch';
-        if (LED[c.name]) d.dataset.led = LED[c.name];
-        dotsEl.appendChild(d);
-        return d;
-    });
-    const chapterDots = chapters.map((c) => {
-        const d = document.createElement('i');
-        if (LED[c.name]) d.dataset.led = LED[c.name];
-        chaptersEl.appendChild(d);
-        return d;
-    });
-
-    // the map: a tile per chapter; a chapter with several different boxes lists them
     const ol = document.createElement('ol');
-    const mapLinks = [];
     chapters.forEach((c) => {
-        const li = document.createElement('li');
-        li.className = 'i-ch';
-        if (LED[c.name]) li.dataset.led = LED[c.name];
-        const titles = [];
-        c.idx.forEach((i) => { if (!titles.some((t) => t.text === label(secs[i]))) titles.push({ i, text: label(secs[i]) }); });
-        if (titles.length > 1) {
-            li.classList.add(titles.length > 3 ? 'tall' : 'wide');
-            const b = document.createElement('b');
-            b.textContent = c.name;
-            const ul = document.createElement('ul');
-            titles.forEach((t) => {
-                const item = document.createElement('li');
-                const a = document.createElement('a');
-                a.href = `#${secs[t.i].id}`;
-                a.textContent = t.text;
-                item.appendChild(a);
-                ul.appendChild(item);
-                mapLinks.push({ a, idx: c.idx.filter((j) => label(secs[j]) === t.text) });
-            });
-            li.append(b, ul);
-        } else {
-            const a = document.createElement('a');
-            a.className = 'ch-link';
-            a.href = `#${secs[c.idx[0]].id}`;
-            const b = document.createElement('b');
-            b.textContent = c.name;
-            a.appendChild(b);
-            if (titles[0].text.toLowerCase() !== c.name.toLowerCase()) {
-                const span = document.createElement('span');
-                span.textContent = titles[0].text;
-                a.appendChild(span);
-            }
-            li.appendChild(a);
-            mapLinks.push({ a, idx: c.idx });
-        }
-        c.li = li;
+        const led = LED[c.name];
+        c.dot = document.createElement('i');
+        dotsEl.appendChild(c.dot);
+        const li = document.createElement('li'), a = c.link = document.createElement('a'), b = document.createElement('b');
+        a.href = `#${secs[c.from].id}`;
+        b.textContent = c.name;
+        a.append(b, c.title);
+        li.appendChild(a);
         ol.appendChild(li);
+        if (led) c.dot.dataset.led = a.dataset.led = led;
     });
     mapEl.appendChild(ol);
 
-    function setIndex(i) {
-        if (i === index) return;
-        index = i;
-        dots.forEach((d, k) => { d.classList.toggle('done', k < i); d.classList.toggle('on', k === i); });
-        chapterDots.forEach((d, k) => { d.classList.toggle('done', k < chapterOf[i]); d.classList.toggle('on', k === chapterOf[i]); });
-        const name = chapters[chapterOf[i]].name;
-        if (nameEl.textContent !== name) {
-            nameEl.textContent = name;
+    let index = -1, lastF = '';
+    function island(y) {
+        const probe = y + V * .5;
+        let k = 0;
+        for (let j = 0; j < chapters.length; j++) if (boxes[chapters[j].from].top <= probe) k = j;
+        const c = chapters[k];
+        if (k !== index) {
+            index = k;
+            chapters.forEach((o, j) => {
+                o.dot.classList.toggle('done', j < k);
+                o.dot.classList.toggle('on', j === k);
+                if (j === k) o.link.setAttribute('aria-current', 'true'); else o.link.removeAttribute('aria-current');
+            });
+            nameEl.textContent = c.name;
             nameEl.classList.remove('swap');
             void nameEl.offsetWidth;
             nameEl.classList.add('swap');
+            toggle.setAttribute('aria-label', `Sections: ${c.name}, ${k + 1} of ${chapters.length}`);
         }
-        toggle.setAttribute('aria-label', `Sections: ${name}, ${i + 1} of ${secs.length}`);
-        chapters.forEach((c, k) => c.li.classList.toggle('here', k === chapterOf[i]));
-        mapLinks.forEach(({ a, idx }) => { if (idx.includes(i)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    }
-    // how far through, from when the first of `from` becomes current to when the one after `to` does
-    const through = (probe, from, to) => {
-        const a = boxes[from].top, b = boxes[to + 1] ? boxes[to + 1].top : root.scrollHeight - V * 0.5;
-        return clamp((probe - a) / Math.max(1, b - a)).toFixed(3);
-    };
-    let lastF = '', lastC = '';
-    function island(y) {
-        const probe = y + V * 0.5;
-        let i = 0;
-        for (let k = 0; k < boxes.length; k++) if (boxes[k].top <= probe) i = k;
-        setIndex(i);
-        const f = through(probe, i, i);
-        if (f !== lastF) { lastF = f; dots[i].style.setProperty('--f', f); }
-        const c = chapters[chapterOf[i]];
-        const fc = through(probe, c.idx[0], c.idx[c.idx.length - 1]);
-        if (fc !== lastC) { lastC = fc; chapterDots[chapterOf[i]].style.setProperty('--f', fc); }
+        // how far through it you are, from when it becomes current to when the next one does
+        const a = boxes[c.from].top, b = chapters[k + 1] ? boxes[chapters[k + 1].from].top : root.scrollHeight - V * .5;
+        const f = clamp((probe - a) / Math.max(1, b - a)).toFixed(2);
+        if (f !== lastF) { lastF = f; c.dot.style.setProperty('--f', f); }
     }
 
     function setMap(open) {
@@ -382,7 +332,6 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mapEl.hidden) { setMap(false); toggle.focus(); } });
     document.addEventListener('pointerdown', (e) => { if (!mapEl.hidden && !islandEl.contains(e.target)) setMap(false); });
     islandEl.addEventListener('focusout', (e) => { if (!mapEl.hidden && e.relatedTarget && !islandEl.contains(e.relatedTarget)) setMap(false); });
-    window.addEventListener('site:modal', () => setMap(false));
 
-    measure();
+    Site.measure();
 })();
