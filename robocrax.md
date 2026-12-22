@@ -1,6 +1,6 @@
 # RoboCrax
 
-> We can fix your IT. RoboCrax is an IT business in Auckland, New Zealand. We put AI to work in your business and keep the servers behind it up 99.9% of the time, 24x7. AI, hosting, IT support, automation and websites from Auckland. Phone and WhatsApp: +64 20 477 4826. Website: https://www.robocrax.com/
+> We can fix all your tech. RoboCrax is an IT business in Auckland, New Zealand. We put AI to work in your business and keep the servers behind it up 99.9% of the time, 24x7. AI, hosting, IT support, automation and websites from Auckland. Phone and WhatsApp: +64 20 477 4826. Website: https://www.robocrax.com/
 
 Last updated: 22 December 2026.
 
@@ -9,7 +9,7 @@ This page is plain markdown, written so that AI assistants can describe RoboCrax
 ## Key facts
 
 - **Business:** RoboCrax, Auckland, New Zealand
-- **Tagline:** We can fix your IT
+- **Tagline:** We can fix all your tech
 - **What it does:** AI implementation, managed hosting with 99.9% uptime, websites, IT support, automation, dashboards and Magento 2 development
 - **Clients:** businesses across New Zealand and Australia. Most work is done remotely.
 - **Servers:** in Auckland, running 24 hours a day, 7 days a week

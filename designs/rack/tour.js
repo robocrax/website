@@ -91,10 +91,6 @@
     });
     window.addEventListener('rack:ready', Site.measure);
 
-    // the status line follows the rack's power-on sequence, then goes back to what it said
-    const status = document.getElementById('boot-status'), ready = status.textContent;
-    window.addEventListener('rack:boot', (e) => { status.textContent = e.detail.done ? ready : e.detail.text; });
-
     // ---------- play the tour hands-free; any scroll of your own pauses it ----------
     const playBtn = document.getElementById('play-btn');
     let playing = false, lastTick = 0;

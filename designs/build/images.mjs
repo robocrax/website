@@ -66,7 +66,7 @@ h1 { position: absolute; left: 68px; top: 146px; margin: 0; font: 700 110px/1.02
 p { position: absolute; left: 74px; top: 398px; margin: 0; font: 500 32px/1.3 "Instrument Sans"; color: #B3BAE0; }
 .cable { position: absolute; left: 0; bottom: 6px; width: 1200px; height: 160px; }
 .cb-led { fill: var(--green); } .cb-flow, .cb-spark { display: none; }
-</style><body><div class="name">${square}RoboCrax</div><h1>${HOME.title.replace(' fix', '<br>fix')}</h1><p>AI implementation, IT support, and servers with 99.9% uptime, 24x7.</p>${cable()}`, 1200, 630));
+</style><body><div class="name">${square}RoboCrax</div><h1>${HOME.title.replace(' all', '<br>all')}</h1><p>AI implementation, IT support, and servers with 99.9% uptime, 24x7.</p>${cable()}`, 1200, 630));
 
 sleep(500);
 try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { console.log(`left ${tmp} behind: the browser still had it open`); }

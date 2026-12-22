@@ -8,20 +8,19 @@
 // servers and the monitoring: never promise support hours.
 
 export const SITE = 'https://www.robocrax.com';
-export const TAGLINE = 'We can fix your IT';
+export const TAGLINE = 'We can fix all your tech';   // the headline, the page title, the social image and the text files all use this
 export const PHONE = '+64 20 477 4826';
 export const TEL = 'tel:+64204774826';
 export const wa = (text) => `https://wa.me/64204774826?text=${encodeURIComponent(text)}`;
 
 export const META = {
-    title: 'We can fix your IT | RoboCrax, Auckland',
+    title: `${TAGLINE} | RoboCrax, Auckland`,
     description: 'We put AI to work in your business and keep the servers behind it up 99.9% of the time, 24x7. AI, hosting, IT support, automation and websites from Auckland.',
     og: 'AI that does the work, on servers that stay up. 99.9% uptime, 24x7, from Auckland.',
 };
 
 export const HOME = {
-    status: 'Taking on new clients',
-    title: 'We can fix your IT.',
+    title: `${TAGLINE}.`,
     lede: 'We put AI to work inside your business, on servers that stay up 99.9% of the time, 24x7. Then we look after the rest: websites, automation and IT support.',
     glance: [
         ['AI', 'Assistants and agents built into the tools you already use'],

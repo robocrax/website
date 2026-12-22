@@ -64,7 +64,7 @@ ${home ? '<link rel="alternate" type="text/markdown" href="/robocrax.md" title="
 
 function page(tpl, file, parts) {
     let out = read(tpl);
-    for (const [key, val] of Object.entries({ WA: WHATSAPP, WAME: esc(wa("Hi, we'd like some help with our IT")), STATUS: HOME.status, ...parts })) out = out.replaceAll(`<!--@${key}-->`, () => val);
+    for (const [key, val] of Object.entries({ WA: WHATSAPP, WAME: esc(wa("Hi, we'd like some help with our IT")), ...parts })) out = out.replaceAll(`<!--@${key}-->`, () => val);
     const left = out.match(/<!--@\w+-->/);
     if (left) throw new Error(`${tpl}: nothing to put in ${left[0]}`);
     write(file, out);

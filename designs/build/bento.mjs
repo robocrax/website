@@ -4,7 +4,7 @@
 // columns wide: p1 is a small tile, p2 a wide one, and pr2 is a small one two rows tall. bento.css does the rest.
 // Every tile gets a few words (b in content.mjs) and, where there is one, a drawing. "lead" is the tile that fills the
 // screen when its box arrives.
-import { HOME, FIXES, AI, UPTIME, SUPPORT, AUTO, DASH, WEB, SITES, TOOLS, HOW, CONTACT, TOOLBOX, TILES, TEL } from './content.mjs';
+import { TAGLINE, HOME, FIXES, AI, UPTIME, SUPPORT, AUTO, DASH, WEB, SITES, TOOLS, HOW, CONTACT, TOOLBOX, TILES, TEL } from './content.mjs';
 import { icon, brand, cable, robot, clock, thousand, servers, session, flow, rescue, level, stream, quiz, photos, ask, dash } from './art.mjs';
 import { attr, chat, ext, phone, shot } from './scenes.mjs';
 
@@ -27,8 +27,8 @@ export function bento() {
     const [answers, agents, paper, found] = AI.jobs, [five, copied, takes, backed, checked, noway] = UPTIME.items;
     const [stock, forms, labels, scrape, events, self] = AUTO.items, [, patched, restored, own] = WEB.before;
     return `<main id="main">` + [
-        box('home', 'Intro', 'We can fix your IT', [
-            tile('lead t-hero c8 r2 p2', `<p class="status"><span class="led" aria-hidden="true"></span>${HOME.status}</p><h1 id="home-title">${HOME.title}</h1><p class="lede">${HOME.lede}</p><div class="actions">${chat(CONTACT.cta[0], CONTACT.cta[1], 'whatsapp-hero', 'btn btn-primary', true)}<a class="btn btn-quiet" href="#services">What's broken?</a></div>${cable()}`),
+        box('home', 'Intro', TAGLINE, [
+            tile('lead t-hero c8 r2 p2', `<h1 id="home-title">${HOME.title}</h1><p class="lede">${HOME.lede}</p><div class="actions">${chat(CONTACT.cta[0], CONTACT.cta[1], 'whatsapp-hero', 'btn btn-primary', true)}<a class="btn btn-quiet" href="#services">What's broken?</a></div>${cable()}`),
             tile('blue t-robot c4 p1', `${say(TILES.robot.h, TILES.robot.p, 'h2')}${robot()}`),
             tile('ink t-clock c4 p1', `${clock()}${say(TILES.clock.h, TILES.clock.p, 'h2')}`),
             tile('t-kit c8 p2', `<h2 class="h3">${TILES.kit}</h2><ul class="kit">${TOOLBOX.map(([k, label]) => `<li>${brand(k)}${label}</li>`).join('')}</ul>`),

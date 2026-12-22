@@ -1,5 +1,5 @@
 // scenes.mjs: the sections of Dots and Rack. The two designs share this markup and style it their own way.
-import { HOME, FIXES, AI, UPTIME, SUPPORT, AUTO, DASH, WEB, SITES, TOOLS, HOW, CONTACT, TEL, PHONE, wa } from './content.mjs';
+import { TAGLINE, HOME, FIXES, AI, UPTIME, SUPPORT, AUTO, DASH, WEB, SITES, TOOLS, HOW, CONTACT, TEL, PHONE, wa } from './content.mjs';
 import { icon, WHATSAPP, thousand, ask, dash } from './art.mjs';
 
 export const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -26,8 +26,7 @@ const quiet = (label, href, track) => `<a class="btn btn-quiet" href="${href}"${
 export function scenes(design) {
     const rack = design === 'rack';
     return `<main id="main">` + [
-        scene('home', 'Intro', 'We can fix your IT', `
-<p class="kicker"><span class="status"><span class="led led-green" aria-hidden="true"></span><span id="boot-status">${HOME.status}</span></span></p>
+        scene('home', 'Intro', TAGLINE, `
 <h1 id="home-title">${HOME.title}</h1>
 ${lede(HOME.lede)}
 ${actions(chat(CONTACT.cta[0], CONTACT.cta[1], 'whatsapp-hero', 'btn btn-primary', true), quiet("What's broken?", '#services'))}

@@ -459,8 +459,7 @@ async function init() {
     }
 
     // ---------- boot: LEDs post from the bottom up, then the door opens ----------
-    let bootT0 = null, bootPhase = '', bootDone = false;
-    const bootText = (text, done) => { if (text !== bootPhase) { bootPhase = text; window.dispatchEvent(new CustomEvent('rack:boot', { detail: { text, done } })); } };
+    let bootT0 = null;
 
     // ---------- per frame: write only what changed ----------
     const tf = (el, v) => { if (el._tf !== v) { el._tf = v; el.style.transform = v; } };
@@ -591,7 +590,6 @@ async function init() {
         }
         const bt = time - bootT0;
         if (bt >= 0.35 && world.classList.contains('off')) { world.classList.remove('off'); if (bt < 2) world.classList.add('post'); }
-        if (bt < 0.4) bootText('Powering on'); else if (bt < 1.5) bootText('Self-test'); else if (bt < 2.8) bootText('Opening the cabinet'); else if (!bootDone) { bootDone = true; bootText('', true); }
 
         retarget();
         const snap = snapFrames > 0;
