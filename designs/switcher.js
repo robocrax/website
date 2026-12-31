@@ -1,6 +1,7 @@
-/* switcher.js — a small toggle for flipping between the site's designs: Dots, Rack and Bento.
-   The design you switch to always opens at the top, so it starts from the beginning. On a page that isn't in the
-   toggle, no design is lit.
+/* switcher.js — a small toggle for flipping between the site's designs: Rack (the homepage), Dots and Bento.
+   The one you pick is remembered in this browser, and the homepage opens it next time (REMEMBER in
+   designs/build/build.mjs). The design you switch to always opens at the top, so it starts from the beginning. On a
+   page that isn't in the toggle, no design is lit.
    It floats in a corner on wider screens; on phones it sits at the end of the footer instead.
    Set it per page with data attributes on the script tag: data-corner="bl|br|tl|tr", data-x, data-y (px), and
    data-phone (px): the widest screen that gets the design's phone layout. */
@@ -13,14 +14,15 @@
         apple: '<path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
     };
     const DESIGNS = [
-        { file: 'index.html', name: 'Dots', icon: ICON.dots },
-        { file: 'rack.html', name: 'Rack', icon: ICON.rack },
-        { file: 'bento.html', name: 'Bento', icon: ICON.apple },
+        { id: 'rack', name: 'Rack', icon: ICON.rack },
+        { id: 'dots', name: 'Dots', icon: ICON.dots },
+        { id: 'bento', name: 'Bento', icon: ICON.apple },
     ];
     const script = document.currentScript;
     // Cloudflare serves rack.html at /rack too, so match with or without the extension
     const here = (location.pathname.split('/').pop() || 'index').toLowerCase().replace(/\.html$/, '');
-    const at = DESIGNS.findIndex((d) => d.file.replace(/\.html$/, '') === here);   // -1 on a page that isn't in the toggle
+    const at = DESIGNS.findIndex((d) => d.id === (here === 'index' ? 'rack' : here));   // -1 on a page that isn't in the toggle
+    const remember = (d) => { try { localStorage.setItem('design', d.id); } catch (e) {} };   // storage can be switched off
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const opt = (k, fallback) => (script && script.dataset[k]) || fallback;
@@ -33,7 +35,7 @@
     const TOGGLE = `
 <nav class="seg${at < 0 ? ' none' : ''}" aria-label="Design" style="--n:${DESIGNS.length};--i:${Math.max(0, at)}">
     <span class="thumb" aria-hidden="true"></span>
-    ${DESIGNS.map((d, k) => `<a href="${d.file}"${k === at ? ' class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d.icon}</svg><span class="lbl">${d.name}</span></a>`).join('')}
+    ${DESIGNS.map((d, k) => `<a href="${d.id}.html"${k === at ? ' class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d.icon}</svg><span class="lbl">${d.name}</span></a>`).join('')}
 </nav>`;
     const BASE = `
     .seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 999px; }
@@ -64,10 +66,11 @@
         links.forEach((a, k) => a.addEventListener('click', (e) => {
             if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new tab or window: the browser's
             e.preventDefault();
+            remember(DESIGNS[k]);
             if (k === at) return;
             select(k);
-            // the thumb gets to its new place, then the page follows
-            const go = () => { location.href = DESIGNS[k].file; };
+            // the thumb gets to its new place, then the page follows. Rack is the homepage
+            const go = () => { location.href = DESIGNS[k].id === 'rack' ? './' : `${DESIGNS[k].id}.html`; };
             if (reduced) go(); else setTimeout(go, 200);
         }));
         // the Back button can bring this page back exactly as it was left, mid-switch

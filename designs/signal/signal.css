@@ -104,7 +104,10 @@ strong { font-weight: 600; color: var(--ink); }
     .nav-link { padding: 14px 10px; font-size: 14.5px; }
     .site-head .btn-small { min-height: 40px; padding: 0 14px; font-size: 14px; }
 }
-@media (max-width: 343.98px) { .nav-link[data-nav="uptime"] { display: none; } }
+.nav-cloud + .btn { white-space: nowrap; }
+@media (max-width: 1023.98px) { .nav-cloud svg { display: none; } }
+@media (max-width: 343.98px) { .site-head .nav-cloud, .site-head .nav-cloud + .btn { padding: 0 10px; } }
+@media (max-width: 479.98px) { .nav-link[data-nav="uptime"], .nav-cloud + .btn svg { display: none; } }
 @media (max-width: 374.98px) {
     .site-head .wrap { gap: 4px; padding: 0 12px; }
     .nav-link { padding: 14px 7px; }

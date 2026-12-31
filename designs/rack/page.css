@@ -136,7 +136,11 @@ strong { font-weight: 600; color: var(--ink); }
     .site-head .wrap { gap: 8px; }
 }
 
-@media (max-width: 343.98px) { .nav-link[data-nav="uptime"] { display: none; } }
+.nav-cloud + .btn { white-space: nowrap; }
+@media (max-width: 599.98px) { .nav-cloud svg { display: none; } }
+@media (max-width: 389.98px) { .nav-cloud + .btn svg { display: none; } }
+@media (max-width: 343.98px) { .site-head .nav-cloud, .site-head .nav-cloud + .btn { padding: 0 8px; } }
+@media (max-width: 459.98px) { .nav-link[data-nav="uptime"] { display: none; } }
 @media (max-width: 374.98px) { .nav-link { padding: 11px 6px; } .site-nav { gap: 6px; } .site-head .btn-small svg { display: none; } }
 
 /* ---------- scenes: each section is one stop on the tour ---------- */

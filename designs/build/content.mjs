@@ -9,6 +9,7 @@
 
 export const SITE = 'https://www.robocrax.com';
 export const TAGLINE = 'We can fix all your tech';   // the headline, the page title, the social image and the text files all use this
+export const CLOUD = 'https://cloud.robocrax.com/';   // the cloud console, top right in every design's menu
 export const PHONE = '+64 20 477 4826';
 export const TEL = 'tel:+64204774826';
 export const wa = (text) => `https://wa.me/64204774826?text=${encodeURIComponent(text)}`;
